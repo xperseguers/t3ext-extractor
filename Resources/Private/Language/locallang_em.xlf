@@ -24,6 +24,9 @@
             <trans-unit id="settings.enable_php">
                 <source>Native PHP: If ticked, native PHP code and libraries will be used to detect and extract metadata from your assets.</source>
             </trans-unit>
+            <trans-unit id="settings.reextract_on_replace">
+                <source>Re-extract on replace: If ticked, metadata are extracted again when the content of a file is replaced (Filelist module, upload with "Replace"), overriding existing values, including those manually edited. If unticked, metadata are never extracted again for a file whose metadata have already been modified.</source>
+            </trans-unit>
             <trans-unit id="settings.mapping_base_directory">
                 <source>Base directory for mapping: The metadata extraction requires mapping configuration files. By default these are provided in the Configuration/Services directory. If you wish to use a different mapping configuration, you can provide a different mapping configuration base directory.</source>
             </trans-unit>

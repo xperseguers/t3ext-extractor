@@ -137,3 +137,21 @@ To check that your ExifTool supports Content Credentials:
    Only files still carrying their manifest can be detected. Content Credentials
    are lost whenever a file is processed by a tool that strips its metadata
    (e.g., most image optimizers and resizers).
+
+
+.. _admin-manual-replace-file:
+
+Replacing a file
+----------------
+
+When the content of a file is replaced (:guilabel:`Replace file` in the
+Filelist module, or uploading a file with the "replace" conflict mode), the
+metadata are extracted again from the new file, overriding the existing values.
+
+This differs from moving or renaming a file: since FAL re-indexes the file in
+these cases as well, metadata are deliberately **not** extracted again once they
+have been modified, so that values entered manually are not overridden.
+
+If you prefer to keep metadata which have been modified, even when a file is
+replaced, untick the option :guilabel:`Re-extract on replace`
+(:php:`reextract_on_replace`) in the extension configuration.

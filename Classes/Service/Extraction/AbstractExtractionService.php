@@ -15,6 +15,7 @@
 
 namespace Causal\Extractor\Service\Extraction;
 
+use Causal\Extractor\Resource\FileReplacementRegistry;
 use Causal\Extractor\Utility\CategoryHelper;
 use Causal\Extractor\Utility\ExtensionHelper;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
@@ -178,7 +179,14 @@ abstract class AbstractExtractionService implements ExtractorInterface
             // tolerance is needed because both timestamps may differ by a second
             // right after the upload of a file.
             // See: https://forge.typo3.org/issues/91168
-            return false;
+            //
+            // This does not apply when the content of the file is being replaced, since
+            // metadata of the previous file would then be stale (unless disabled by setting)
+            $isReplacing = (bool)($this->settings['reextract_on_replace'] ?? true)
+                && FileReplacementRegistry::isReplacing($file);
+            if (!$isReplacing) {
+                return false;
+            }
         }
 
         return $this->_canProcess($file);
