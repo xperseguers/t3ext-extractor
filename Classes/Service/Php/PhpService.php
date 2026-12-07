@@ -351,8 +351,12 @@ class PhpService extends AbstractService
         foreach ($matches as $match) {
             if (!empty($match[1]) && !empty($match[2])) {
                 $key = $match[1];
-                $value = $this->decodeStringType($match[2]);
-                $nativeData[trim($key)] = trim($value);
+                $value = trim($this->decodeStringType($match[2]));
+                if (!mb_check_encoding($value, 'UTF-8')) {
+                    // Not text (e.g., encrypted string): storing it would corrupt the database
+                    continue;
+                }
+                $nativeData[trim($key)] = $value;
             }
         }
 
@@ -419,6 +423,7 @@ class PhpService extends AbstractService
             // length is dynamic but 50 should be a good catch all
             $staticOffsetRollback = 50;
             $metaDataLength = [];
+            $isEncrypted = false;
 
             // find all XMP data block offsets
             while (!feof($fh)) {
@@ -434,6 +439,10 @@ class PhpService extends AbstractService
                         ];
                     }
 
+                    if (!$isEncrypted && preg_match('/\/Encrypt\s*(<<|\d+\s+\d+\s+R)/', $buffer)) {
+                        $isEncrypted = true;
+                    }
+
                     $nativeData = $this->extractNativePDFInformation($buffer);
                     foreach ($nativeData as $key => $value) {
                         $metadata[$key] = $value;
@@ -446,6 +455,11 @@ class PhpService extends AbstractService
                 } else {
                     break;
                 }
+            }
+
+            if ($isEncrypted) {
+                // Strings are encrypted, only the page count is reliable
+                $metadata = array_intersect_key($metadata, ['Pages' => true]);
             }
 
             // load and parse all found XMP Data Blocks
