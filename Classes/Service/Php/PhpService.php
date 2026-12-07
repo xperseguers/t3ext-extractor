@@ -142,17 +142,16 @@ class PhpService extends AbstractService
 
         $metadata = [];
 
-        $zip = zip_open($fileName);
-        if (is_resource($zip)) {
-            while (($zipEntry = zip_read($zip)) !== false) {
-                $entryName = zip_entry_name($zipEntry);
-                if ($entryName === 'docProps/core.xml' || $entryName === 'docProps/app.xml') {
-                    $contents = zip_entry_read($zipEntry, zip_entry_filesize($zipEntry));
+        $zip = new \ZipArchive();
+        if ($zip->open($fileName) === true) {
+            foreach (['docProps/core.xml', 'docProps/app.xml'] as $entryName) {
+                $contents = $zip->getFromName($entryName);
+                if ($contents !== false) {
                     $data = GeneralUtility::xml2array($contents);
                     $metadata = array_merge_recursive($metadata, $data);
                 }
             }
-            zip_close($zip);
+            $zip->close();
         }
 
         return $metadata;
@@ -298,7 +297,7 @@ class PhpService extends AbstractService
             'dc:creator_rdf:Seq_rdf:li' => 'xmp:creator',
             'dc:title_rdf:Alt_rdf:li' => 'xmp:title',
             'dc:description_rdf:Alt_rdf:li' => 'xmp:description',
-            'dc:rights_rdf:Alt_rdf:li' => 'xmp:right',
+            'dc:rights_rdf:Alt_rdf:li' => 'xmp:rights',
             'dc:subject_rdf:Bag_rdf:li' => 'xmp:subject',
             'pdf:Keywords' => 'xmp:Keywords',
             'pdf:Producer' => 'xmp:Producer',
