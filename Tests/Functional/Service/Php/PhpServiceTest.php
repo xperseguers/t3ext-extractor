@@ -15,33 +15,28 @@
 
 namespace Causal\Extractor\Tests\Functional\Service\Php;
 
+use Causal\Extractor\Service\Php\PhpService;
+use Causal\Extractor\Tests\Functional\AbstractFunctionalTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Utility\PathUtility;
 
 /**
  * Test cases for class \Causal\Extractor\Service\Php\PhpService.
  */
-class PhpServiceTest extends \Causal\Extractor\Tests\Functional\AbstractFunctionalTestCase
+class PhpServiceTest extends AbstractFunctionalTestCase
 {
-    /**
-     * @var \Causal\Extractor\Service\Php\PhpService
-     */
-    protected $service;
+    protected PhpService $service;
 
-    /**
-     * Set up the service.
-     */
-    public function setUp()
+    protected function setUp(): void
     {
-        $this->service = new \Causal\Extractor\Service\Php\PhpService();
+        parent::setUp();
+        $this->service = new PhpService();
     }
 
-    /**
-     * @param string $fileName
-     * @param string $expectedColorSpace
-     * @dataProvider colorSpaceProvider
-     * @test
-     */
-    public function extractColorSpace($fileName, $expectedColorSpace)
+    #[Test]
+    #[DataProvider('colorSpaceProvider')]
+    public function extractColorSpace(string $fileName, string $expectedColorSpace): void
     {
         // TODO: remove this once implemented (when?)
         switch (PathUtility::basename($fileName)) {
@@ -56,12 +51,9 @@ class PhpServiceTest extends \Causal\Extractor\Tests\Functional\AbstractFunction
         self::assertSame($expectedColorSpace, strtolower($metadata['ColorSpace']));
     }
 
-    /**
-     * @return array
-     */
-    public function colorSpaceProvider()
+    public static function colorSpaceProvider(): array
     {
-        $assets = $this->getFixtureAssets('colorspace');
+        $assets = self::getFixtureAssets('colorspace');
 
         $provider = [];
         foreach ($assets as $file => $fileName) {
@@ -76,13 +68,9 @@ class PhpServiceTest extends \Causal\Extractor\Tests\Functional\AbstractFunction
         return $provider;
     }
 
-    /**
-     * @param string $fileName
-     * @param array $expectedMetadata
-     * @dataProvider officeDocumentProvider
-     * @test
-     */
-    public function extractMetadataFromOfficeDocument($fileName, array $expectedMetadata)
+    #[Test]
+    #[DataProvider('officeDocumentProvider')]
+    public function extractMetadataFromOfficeDocument(string $fileName, array $expectedMetadata): void
     {
         $keys = [
             'dc:title',
@@ -101,12 +89,9 @@ class PhpServiceTest extends \Causal\Extractor\Tests\Functional\AbstractFunction
         }
     }
 
-    /**
-     * @return array
-     */
-    public function officeDocumentProvider()
+    public static function officeDocumentProvider(): array
     {
-        $assets = $this->getFixtureAssets('msoffice');
+        $assets = self::getFixtureAssets('msoffice');
 
         $provider = [];
         foreach ($assets as $file => $fileName) {
@@ -128,13 +113,9 @@ class PhpServiceTest extends \Causal\Extractor\Tests\Functional\AbstractFunction
         return $provider;
     }
 
-    /**
-     * @param string $fileName
-     * @param array $expectedMetadata
-     * @dataProvider pdfProvider
-     * @test
-     */
-    public function extractMetadataFromPdf($fileName, array $expectedMetadata)
+    #[Test]
+    #[DataProvider('pdfProvider')]
+    public function extractMetadataFromPdf(string $fileName, array $expectedMetadata): void
     {
         $keys = [
             'Author',
@@ -154,12 +135,9 @@ class PhpServiceTest extends \Causal\Extractor\Tests\Functional\AbstractFunction
         }
     }
 
-    /**
-     * @return array
-     */
-    public function pdfProvider()
+    public static function pdfProvider(): array
     {
-        $assets = $this->getFixtureAssets('pdf');
+        $assets = self::getFixtureAssets('pdf');
 
         $provider = [];
         foreach ($assets as $file => $fileName) {

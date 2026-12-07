@@ -38,14 +38,35 @@
     "james-heinrich/getid3": "^1.9"
   },
   "require-dev": {
-    "friendsofphp/php-cs-fixer": "~3.95.10"
+    "friendsofphp/php-cs-fixer": "~3.95.10",
+    "phpstan/phpstan": "2.1.51",
+    "phpunit/phpunit": "^10.5 || ^11.2.5 || ^12.5",
+    "typo3/cms-reports": "^12 || ^13 || ^14",
+    "typo3/testing-framework": "^8.3 || ^9.2"
   },
   "autoload": {
     "psr-4": {
       "Causal\\Extractor\\": "Classes/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "Causal\\Extractor\\Tests\\": "Tests/"
+    }
+  },
   "scripts": {
+    "cs": [
+      "php-cs-fixer fix -v --dry-run --config .php-cs-fixer.php"
+    ],
+    "csfix": [
+      "php-cs-fixer fix -v --config .php-cs-fixer.php"
+    ],
+    "test": [
+      "./vendor/bin/phpunit -c Tests/phpunit.xml.dist"
+    ],
+    "stan": [
+      "./vendor/bin/phpstan analyse --memory-limit=1G"
+    ],
     "extension-create-libs": [
       "mkdir -p Libraries/temp",
       "[ -f $HOME/.composer/vendor/bin/phar-composer ] || composer global require clue/phar-composer",
@@ -90,6 +111,7 @@
     "allow-plugins": {
       "typo3/cms-composer-installers": true,
       "typo3/class-alias-loader": true
-    }
+    },
+    "sort-packages": true
   }
 }

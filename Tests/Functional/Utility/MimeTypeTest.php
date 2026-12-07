@@ -13,31 +13,30 @@
  * The TYPO3 project - inspiring people to share!
  */
 
-namespace Causal\Extractor\Tests\Unit\Utility;
+namespace Causal\Extractor\Tests\Functional\Utility;
 
 use Causal\Extractor\Utility\MimeType;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
  * Test cases for class \Causal\Extractor\Utility\MimeType.
  */
-class MimeTypeTest extends \TYPO3\CMS\Core\Tests\UnitTestCase
+class MimeTypeTest extends FunctionalTestCase
 {
-    /**
-     * @param string $mimeType
-     * @param array $expectedExtensions
-     * @dataProvider mimeTypeProvider
-     * @test
-     */
-    public function fetchExtensionByMimeType($mimeType, array $expectedExtensions)
+    protected array $coreExtensionsToLoad = ['filemetadata'];
+
+    protected array $testExtensionsToLoad = ['causal/extractor'];
+
+    #[Test]
+    #[DataProvider('mimeTypeProvider')]
+    public function fetchExtensionByMimeType(string $mimeType, array $expectedExtensions): void
     {
-        $extensions = MimeType::getFileExtensions($mimeType);
-        self::assertSame($expectedExtensions, $extensions);
+        self::assertSame($expectedExtensions, MimeType::getFileExtensions($mimeType));
     }
 
-    /**
-     * @return array
-     */
-    public function mimeTypeProvider()
+    public static function mimeTypeProvider(): array
     {
         return [
             'MPEG file' => [
@@ -52,7 +51,6 @@ class MimeTypeTest extends \TYPO3\CMS\Core\Tests\UnitTestCase
                 'application/pdf',
                 ['pdf'],
             ],
-            // Invalid and empty mime type
             'Invalid mime type' => [
                 'INVALID-MIME-TYPE',
                 [],
@@ -64,22 +62,14 @@ class MimeTypeTest extends \TYPO3\CMS\Core\Tests\UnitTestCase
         ];
     }
 
-    /**
-     * @param string $extension
-     * @param string $expectedMimeType
-     * @dataProvider extensionProvider
-     * @test
-     */
-    public function fetchMimeTypeByExtension($extension, $expectedMimeType)
+    #[Test]
+    #[DataProvider('extensionProvider')]
+    public function fetchMimeTypeByExtension(string $extension, string $expectedMimeType): void
     {
-        $mimeType = MimeType::getMimeType($extension);
-        self::assertSame($expectedMimeType, $mimeType);
+        self::assertSame($expectedMimeType, MimeType::getMimeType($extension));
     }
 
-    /**
-     * @return array
-     */
-    public function extensionProvider()
+    public static function extensionProvider(): array
     {
         return [
             'mp3' => ['mp3', 'audio/mpeg'],
@@ -87,5 +77,4 @@ class MimeTypeTest extends \TYPO3\CMS\Core\Tests\UnitTestCase
             'jpg' => ['jpg', 'image/jpeg'],
         ];
     }
-
 }

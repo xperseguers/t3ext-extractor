@@ -13,34 +13,30 @@
  * The TYPO3 project - inspiring people to share!
  */
 
-namespace Causal\Extractor\Tests\Unit\Utility;
+namespace Causal\Extractor\Tests\Unit\Configuration;
 
-use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /**
  * Test cases for mapping configuration files.
  */
-class ConfigurationTest extends \TYPO3\CMS\Core\Tests\UnitTestCase
+class ConfigurationTest extends UnitTestCase
 {
-    /**
-     * @param string $service
-     * @test
-     * @dataProvider serviceProvider
-     */
-    public function exifToolMappingIsValid($service)
+    #[Test]
+    #[DataProvider('serviceProvider')]
+    public function mappingIsValid(string $service): void
     {
-        $files = $this->getConfigurationFiles($service);
+        $files = glob(dirname(__DIR__, 3) . '/Configuration/Services/' . $service . '/*.json');
+        self::assertNotEmpty($files, 'No configuration file found for ' . $service);
         foreach ($files as $file) {
-            $mapping = json_decode(file_get_contents($file));
-            self::assertTrue(is_array($mapping), json_last_error_msg() . ' with file "' . $file . '"');
+            $mapping = json_decode(file_get_contents($file), false);
+            self::assertIsArray($mapping, json_last_error_msg() . ' with file "' . $file . '"');
         }
     }
 
-    /**
-     * @return array
-     */
-    public function serviceProvider()
+    public static function serviceProvider(): array
     {
         return [
             'ExifTool' => ['ExifTool'],
@@ -49,21 +45,4 @@ class ConfigurationTest extends \TYPO3\CMS\Core\Tests\UnitTestCase
             'Tika' => ['Tika'],
         ];
     }
-
-    /**
-     * @param string $service
-     * @return array
-     */
-    protected function getConfigurationFiles($service)
-    {
-        $configurationPath = ExtensionManagementUtility::extPath('extractor') . 'Configuration/Services/' . $service . '/';
-        $files = array_map(
-            function ($e) use ($configurationPath) {
-                return $configurationPath . $e;
-            },
-            GeneralUtility::getFilesInDir($configurationPath, 'json')
-        );
-        return $files;
-    }
-
 }

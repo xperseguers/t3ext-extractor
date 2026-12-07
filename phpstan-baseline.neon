@@ -1,0 +1,265 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: Classes/Em/AbstractConfigurationField.php
+
+		-
+			message: '#^Access to an undefined property Causal\\Extractor\\Em\\AjaxController\:\:\$settings\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^Call to an undefined method TYPO3\\CMS\\Core\\Resource\\ResourceFactory\:\:createStorageObject\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^Class Causal\\Extractor\\Service\\Pdfinfo\\PdfinfoService referenced with incorrect case\: Causal\\Extractor\\Service\\Pdfinfo\\PdfInfoService\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^Method TYPO3\\CMS\\Core\\Resource\\FileInterface\:\:getPublicUrl\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^PHPDoc tag @var with type Causal\\Extractor\\Service\\Extraction\\AbstractExtractionService is not subtype of native type null\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^PHPDoc tag @var with type Causal\\Extractor\\Service\\ServiceInterface is not subtype of native type null\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^Parameter \#1 \$file of method Causal\\Extractor\\Service\\Extraction\\AbstractExtractionService\:\:getPotentialMappingFiles\(\) expects TYPO3\\CMS\\Core\\Resource\\File, TYPO3\\CMS\\Core\\Resource\\FileInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^Parameter \#1 \$file of method Causal\\Extractor\\Service\\ServiceInterface\:\:extractMetadata\(\) expects TYPO3\\CMS\\Core\\Resource\\File, TYPO3\\CMS\\Core\\Resource\\FileInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^Parameter &\$publicUrl by\-ref type of method Causal\\Extractor\\Em\\AjaxController\:\:getFile\(\) expects string, string\|null given\.$#'
+			identifier: parameterByRef.type
+			count: 1
+			path: Classes/Em/AjaxController.php
+
+		-
+			message: '#^Parameter \$pObj of method Causal\\Extractor\\Em\\ConfigurationHelper\:\:createTikaJarPath\(\) has invalid type TYPO3\\CMS\\Install\\ViewHelpers\\Form\\TypoScriptConstantsViewHelper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Em/ConfigurationHelper.php
+
+		-
+			message: '#^Parameter \$pObj of method Causal\\Extractor\\Em\\ConfigurationHelper\:\:createTikaServerHost\(\) has invalid type TYPO3\\CMS\\Install\\ViewHelpers\\Form\\TypoScriptConstantsViewHelper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Em/ConfigurationHelper.php
+
+		-
+			message: '#^Parameter \$pObj of method Causal\\Extractor\\Em\\ConfigurationHelper\:\:createToolInput\(\) has invalid type TYPO3\\CMS\\Install\\ViewHelpers\\Form\\TypoScriptConstantsViewHelper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Em/ConfigurationHelper.php
+
+		-
+			message: '#^Constant LF not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: Classes/Em/MappingController.php
+
+		-
+			message: '#^Parameter \$pObj of method Causal\\Extractor\\Em\\MappingController\:\:render\(\) has invalid type TYPO3\\CMS\\Extensionmanager\\ViewHelpers\\Form\\TypoScriptConstantsViewHelper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Em/MappingController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: Classes/Em/MappingController.php
+
+		-
+			message: '#^Variable \$f in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: Classes/Em/MappingController.php
+
+		-
+			message: '#^Call to method dispatch\(\) on an unknown class TYPO3\\CMS\\Extbase\\SignalSlot\\Dispatcher\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Service/AbstractService.php
+
+		-
+			message: '#^Class TYPO3\\CMS\\Extbase\\SignalSlot\\Dispatcher not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Service/AbstractService.php
+
+		-
+			message: '#^Method Causal\\Extractor\\Service\\AbstractService\:\:getSignalSlotDispatcher\(\) has invalid return type TYPO3\\CMS\\Extbase\\SignalSlot\\Dispatcher\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Service/AbstractService.php
+
+		-
+			message: '#^Call to an undefined method TYPO3\\CMS\\Core\\Resource\\FolderInterface\:\:getRole\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Classes/Service/Extraction/AbstractExtractionService.php
+
+		-
+			message: '#^Variable \$metadata in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: Classes/Service/Extraction/AbstractExtractionService.php
+
+		-
+			message: '#^Dead catch \- RuntimeException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: Classes/Service/Extraction/ExifToolMetadataExtraction.php
+
+		-
+			message: '#^PHPDoc tag @var with type Causal\\Extractor\\Service\\ExifTool\\ExifToolService is not subtype of native type null\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: Classes/Service/Extraction/ExifToolMetadataExtraction.php
+
+		-
+			message: '#^Dead catch \- RuntimeException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: Classes/Service/Extraction/PdfinfoMetadataExtraction.php
+
+		-
+			message: '#^PHPDoc tag @var with type Causal\\Extractor\\Service\\Pdfinfo\\PdfinfoService is not subtype of native type null\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: Classes/Service/Extraction/PdfinfoMetadataExtraction.php
+
+		-
+			message: '#^PHPDoc tag @var with type Causal\\Extractor\\Service\\Php\\PhpService is not subtype of native type null\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: Classes/Service/Extraction/PhpMetadataExtraction.php
+
+		-
+			message: '#^PHPDoc tag @var with type Causal\\Extractor\\Service\\Tika\\TikaServiceInterface is not subtype of native type null\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: Classes/Service/Extraction/TikaLanguageDetector.php
+
+		-
+			message: '#^PHPDoc tag @var with type Causal\\Extractor\\Service\\Tika\\TikaServiceInterface is not subtype of native type null\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: Classes/Service/Extraction/TikaMetadataExtraction.php
+
+		-
+			message: '#^Access to an undefined property DOMNode\:\:\$tagName\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Classes/Service/Php/PhpService.php
+
+		-
+			message: '#^Binary operation "/" between string and non\-falsy\-string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: Classes/Service/Php/PhpService.php
+
+		-
+			message: '#^Offset 1 on array\{string, numeric\-string\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: Classes/Service/Php/PhpService.php
+
+		-
+			message: '#^Offset 2 on array\{string, string, numeric\-string\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: Classes/Service/Php/PhpService.php
+
+		-
+			message: '#^Parameter \#1 \$fileName \(TYPO3\\CMS\\Core\\Resource\\File\) of method Causal\\Extractor\\Service\\Tika\\AppService\:\:extractMetadataFromLocalFile\(\) should be compatible with parameter \$fileName \(string\) of method Causal\\Extractor\\Service\\ServiceInterface\:\:extractMetadataFromLocalFile\(\)$#'
+			identifier: method.childParameterType
+			count: 3
+			path: Classes/Service/Tika/AppService.php
+
+		-
+			message: '#^Parameter \#1 \$input of static method TYPO3\\CMS\\Core\\Utility\\CommandUtility\:\:escapeShellArgument\(\) expects string, TYPO3\\CMS\\Core\\Resource\\File given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Service/Tika/AppService.php
+
+		-
+			message: '#^Method Causal\\Extractor\\Service\\Tika\\ServerService\:\:send\(\) should return string but returns null\.$#'
+			identifier: return.type
+			count: 1
+			path: Classes/Service/Tika/ServerService.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$file$#'
+			identifier: parameter.notFound
+			count: 1
+			path: Classes/Service/Tika/ServerService.php
+
+		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Classes/Utility/Dimension.php
+
+		-
+			message: '#^Binary operation "\-" between non\-falsy\-string and float results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: Classes/Utility/Gps.php
+
+		-
+			message: '#^Method Causal\\Extractor\\Utility\\Gps\:\:toDecimal\(\) should return string\|null but returns float\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: Classes/Utility/Gps.php
+
+		-
+			message: '#^Parameter \#1 \$num of function floor expects float\|int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Utility/Gps.php
+
+		-
+			message: '#^Constant LF not found\.$#'
+			identifier: constant.notFound
+			count: 3
+			path: Classes/Utility/Karaoke.php
+
+		-
+			message: '#^Unsafe call to private method Causal\\Extractor\\Utility\\MimeType\:\:initialize\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: Classes/Utility/MimeType.php
+
+		-
+			message: '#^Call to an undefined static method TYPO3\\CMS\\Core\\Utility\\GeneralUtility\:\:isFirstPartOfStr\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: Classes/Utility/SimpleString.php

@@ -4,6 +4,7 @@ composer.lock
 /.Build/*
 /typo3cms
 /Libraries/*
-/vendor/
 .php-cs-fixer.cache.php
+/vendor/
 /public/
+/var/
