@@ -122,7 +122,7 @@ class PhpService extends AbstractService
             }
 
             static::getLogger()->debug('Metadata extracted', $metadata);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             static::getLogger()->error('Error while extracting metadata from file', ['exception' => $e]);
             $metadata = [];
         }
@@ -148,7 +148,11 @@ class PhpService extends AbstractService
                 $contents = $zip->getFromName($entryName);
                 if ($contents !== false) {
                     $data = GeneralUtility::xml2array($contents);
-                    $metadata = array_merge_recursive($metadata, $data);
+                    if (is_array($data)) {
+                        $metadata = array_merge_recursive($metadata, $data);
+                    } else {
+                        static::getLogger()->warning(sprintf('Could not parse XML from %s in %s: %s', $entryName, $fileName, $data));
+                    }
                 }
             }
             $zip->close();

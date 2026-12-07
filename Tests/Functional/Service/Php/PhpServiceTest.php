@@ -114,6 +114,19 @@ class PhpServiceTest extends AbstractFunctionalTestCase
     }
 
     #[Test]
+    public function extractMetadataFromOfficeDocumentWithMalformedXmlDoesNotFail(): void
+    {
+        $fileName = dirname(__DIR__, 3) . '/Fixtures/msoffice-invalid/malformed-core.docx';
+
+        $metadata = $this->service->extractMetadataFromLocalFile($fileName);
+
+        // The malformed docProps/core.xml is skipped, while docProps/app.xml is still processed
+        self::assertIsArray($metadata);
+        self::assertArrayNotHasKey('dc:title', $metadata);
+        self::assertSame('The Company', $metadata['Company']);
+    }
+
+    #[Test]
     #[DataProvider('pdfProvider')]
     public function extractMetadataFromPdf(string $fileName, array $expectedMetadata): void
     {
