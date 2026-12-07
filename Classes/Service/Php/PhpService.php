@@ -553,6 +553,19 @@ class PhpService extends AbstractService
             $exif = @exif_read_data($fileName);
             if ($exif) {
                 $metadata = $exif;
+
+                // EXIF orientations 5-8 mean the image is displayed rotated by 90°, hence width
+                // and height must be swapped to match what is actually rendered (as TYPO3 core does)
+                $orientation = (int)($metadata['Orientation'] ?? 1);
+                if ($orientation >= 5 && $orientation <= 8
+                    && isset($metadata['COMPUTED']['Width'], $metadata['COMPUTED']['Height'])
+                ) {
+                    [$metadata['COMPUTED']['Width'], $metadata['COMPUTED']['Height']] = [
+                        $metadata['COMPUTED']['Height'],
+                        $metadata['COMPUTED']['Width'],
+                    ];
+                }
+
                 // Fix description coming from EXIF
                 if (isset($metadata['ImageDescription'])) {
                     $metadata['ImageDescription'] = static::safeUtf8Encode($metadata['ImageDescription']);
