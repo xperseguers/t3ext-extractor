@@ -174,6 +174,26 @@ class PhpServiceTest extends AbstractFunctionalTestCase
     }
 
     #[Test]
+    public function extractMetadataFromEncryptedPdfIgnoresEncryptedStrings(): void
+    {
+        $fileName = tempnam(sys_get_temp_dir(), 'extractor') . '.pdf';
+        file_put_contents(
+            $fileName,
+            "%PDF-1.6\n1 0 obj\n<< /Title(\xbc\xcc\xba\x49\xb5\x1f\x7d) /Author(\xb0\xc6\xab\x54) >>\nendobj\n"
+            . "trailer\n<< /Root 2 0 R /Encrypt 3 0 R >>\n%%EOF\n"
+        );
+
+        try {
+            $metadata = $this->service->extractMetadataFromLocalFile($fileName);
+        } finally {
+            unlink($fileName);
+        }
+
+        self::assertArrayNotHasKey('Title', $metadata);
+        self::assertArrayNotHasKey('Author', $metadata);
+    }
+
+    #[Test]
     #[DataProvider('imageOrientationProvider')]
     public function extractDimensionsRespectsExifOrientation(string $fileName, int $expectedWidth, int $expectedHeight): void
     {
