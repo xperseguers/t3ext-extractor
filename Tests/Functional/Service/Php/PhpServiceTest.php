@@ -173,4 +173,26 @@ class PhpServiceTest extends AbstractFunctionalTestCase
         return $provider;
     }
 
+    #[Test]
+    #[DataProvider('imageOrientationProvider')]
+    public function extractDimensionsRespectsExifOrientation(string $fileName, int $expectedWidth, int $expectedHeight): void
+    {
+        $metadata = $this->service->extractMetadataFromLocalFile($fileName);
+
+        self::assertSame($expectedWidth, $metadata['COMPUTED']['Width']);
+        self::assertSame($expectedHeight, $metadata['COMPUTED']['Height']);
+    }
+
+    public static function imageOrientationProvider(): array
+    {
+        // All fixtures are stored as 20x10 pixels
+        $fixturesPath = dirname(__DIR__, 3) . '/Fixtures/orientation/';
+
+        return [
+            'normal' => [$fixturesPath . 'orientation-1.jpg', 20, 10],
+            'rotated 180°' => [$fixturesPath . 'orientation-3.jpg', 20, 10],
+            'rotated 90° clockwise' => [$fixturesPath . 'orientation-6.jpg', 10, 20],
+            'rotated 90° counterclockwise' => [$fixturesPath . 'orientation-8.jpg', 10, 20],
+        ];
+    }
 }
