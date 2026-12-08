@@ -235,20 +235,3 @@ if (isset($GLOBALS['TCA']['sys_file_metadata']['columns']['categories'])) {
     '30',
     'altitude'
 );
-
-// Reapply possible changes to sys_file_metadata from extensions loaded *before* EXT:extractor
-$loadedExtensions = \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::getLoadedExtensionListArray();
-foreach ($loadedExtensions as $extension) {
-    if ($extension === 'extractor') {
-        break;
-    }
-    $extensionPath = \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::extPath($extension);
-    $isSystemExtension = str_contains($extensionPath, '/sysext/')
-        || str_contains($extensionPath, '/vendor/typo3/cms-');
-    if (!$isSystemExtension) {
-        $overrideTcaFileName = $extensionPath . 'Configuration/TCA/Overrides/sys_file_metadata.php';
-        if (is_file($overrideTcaFileName)) {
-            include($overrideTcaFileName);
-        }
-    }
-}
