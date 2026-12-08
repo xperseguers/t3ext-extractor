@@ -149,6 +149,48 @@ $tempColumns = [
             'type' => 'number',
         ],
     ],
+    'content_credentials' => [
+        'exclude' => true,
+        'l10n_mode' => 'exclude',
+        'l10n_display' => 'defaultAsReadonly',
+        'label' => 'LLL:EXT:extractor/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.content_credentials',
+        'config' => [
+            'type' => 'check',
+            'readOnly' => true,
+        ],
+    ],
+    'content_credentials_ai_generated' => [
+        'exclude' => true,
+        'l10n_mode' => 'exclude',
+        'l10n_display' => 'defaultAsReadonly',
+        'label' => 'LLL:EXT:extractor/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.content_credentials_ai_generated',
+        'config' => [
+            'type' => 'check',
+            'readOnly' => true,
+        ],
+    ],
+    'content_credentials_source_type' => [
+        'exclude' => true,
+        'l10n_mode' => 'exclude',
+        'l10n_display' => 'defaultAsReadonly',
+        'label' => 'LLL:EXT:extractor/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.content_credentials_source_type',
+        'config' => [
+            'type' => 'input',
+            'size' => '30',
+            'readOnly' => true,
+        ],
+    ],
+    'content_credentials_generator' => [
+        'exclude' => true,
+        'l10n_mode' => 'exclude',
+        'l10n_display' => 'defaultAsReadonly',
+        'label' => 'LLL:EXT:extractor/Resources/Private/Language/locallang_db.xlf:sys_file_metadata.content_credentials_generator',
+        'config' => [
+            'type' => 'input',
+            'size' => '30',
+            'readOnly' => true,
+        ],
+    ],
 ];
 
 \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addTCAcolumns('sys_file_metadata', $tempColumns);
@@ -171,6 +213,13 @@ $tempColumns = [
         ? \TYPO3\CMS\Core\Resource\FileType::IMAGE->value
         : \TYPO3\CMS\Core\Resource\File::FILETYPE_IMAGE,
     'replace:color_space'
+);
+
+\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes(
+    'sys_file_metadata',
+    '--div--;LLL:EXT:extractor/Resources/Private/Language/locallang_db.xlf:tabs.content_credentials,
+		content_credentials, content_credentials_ai_generated,
+		content_credentials_source_type, content_credentials_generator'
 );
 
 // Add category tab if categories column is present
