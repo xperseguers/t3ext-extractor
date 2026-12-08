@@ -53,7 +53,7 @@ class AbstractExtractionServiceTest extends AbstractFunctionalTestCase
             }
         };
 
-        $file = $this->createStub(File::class);
+        $file = self::createStub(File::class);
         $file->method('getParentFolder')->willThrowException(new InsufficientFolderAccessPermissionsException());
         $metadata = new MetaDataAspect($file);
         $metadata['crdate'] = $crdate;
