@@ -310,7 +310,7 @@ abstract class AbstractExtractionService implements ExtractorInterface
             // Make sure unprocessed arrays will never have a risk to find their way to the database
             foreach ($data as $key => $value) {
                 if (!is_array($value)) {
-                    $output[$key] = $value;
+                    $output[$key] = is_string($value) ? $this->removeControlCharacters($value) : $value;
                 }
             }
             return $output;
@@ -387,6 +387,9 @@ abstract class AbstractExtractionService implements ExtractorInterface
             if (is_array($value)) {
                 $output[$key] = implode(', ', array_unique($value));
             }
+            if (is_string($output[$key])) {
+                $output[$key] = $this->removeControlCharacters($output[$key]);
+            }
         }
 
         $this->enforceStringLengths($output);
@@ -400,6 +403,19 @@ abstract class AbstractExtractionService implements ExtractorInterface
         );
 
         return $output;
+    }
+
+    /**
+     * Removes ASCII control characters (e.g., BEL, VT, NAK, DC3, DEL) which may
+     * break further processing such as indexing with Solr. Tab, line feed and
+     * carriage return are preserved.
+     *
+     * @param string $value
+     * @return string
+     */
+    protected function removeControlCharacters(string $value): string
+    {
+        return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value) ?? $value;
     }
 
     /**
