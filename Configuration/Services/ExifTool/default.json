@@ -169,6 +169,26 @@
 	"DATA": "Flash->Causal\\Extractor\\Utility\\Flash::normalize"
   },
   {
+    "FAL": "content_credentials",
+    "DATA": "JUMDLabel->Causal\\Extractor\\Utility\\ContentCredentials::hasManifest"
+  },
+  {
+    "FAL": "content_credentials_source_type",
+    "DATA": "ActionsDigitalSourceType->Causal\\Extractor\\Utility\\ContentCredentials::sourceType"
+  },
+  {
+    "FAL": "content_credentials_ai_generated",
+    "DATA": "ActionsDigitalSourceType->Causal\\Extractor\\Utility\\ContentCredentials::isAiGenerated"
+  },
+  {
+    "FAL": "content_credentials_generator",
+    "DATA": [
+      "ActionsSoftwareAgent",
+      "Claim_generator",
+      "Claim_Generator_InfoName"
+    ]
+  },
+  {
     "FAL": "__categories__",
     "DATA": "SupplementalCategories"
   }

@@ -13,5 +13,9 @@ CREATE TABLE sys_file_metadata (
   iso_speed int(11) unsigned DEFAULT '0' NOT NULL,
   aperture float unsigned DEFAULT '0' NOT NULL,
   flash int(4) DEFAULT '0' NOT NULL,
-  altitude int(11) DEFAULT '0' NOT NULL
+  altitude int(11) DEFAULT '0' NOT NULL,
+  content_credentials tinyint(1) unsigned DEFAULT '0' NOT NULL,
+  content_credentials_source_type varchar(255) DEFAULT '' NOT NULL,
+  content_credentials_generator varchar(255) DEFAULT '' NOT NULL,
+  content_credentials_ai_generated tinyint(1) unsigned DEFAULT '0' NOT NULL
 );

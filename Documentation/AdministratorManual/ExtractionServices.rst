@@ -50,6 +50,29 @@ by `ExifTool <https://exiftool.org/>`__. Reading them thus requires ExifTool to
 be installed, enabled in the extension configuration (:code:`enable_tools_exiftool`)
 and its path to be set (:code:`tools_exiftool`).
 
+The following fields of :code:`sys_file_metadata` are populated from the
+manifest (they are read-only in the backend, in a dedicated tab):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Field
+     - Content
+   * - :code:`content_credentials`
+     - :code:`1` if the file carries a C2PA manifest
+   * - :code:`content_credentials_source_type`
+     - Digital source type (`IPTC <https://cv.iptc.org/newscodes/digitalsourcetype/>`__),
+       e.g., :code:`trainedAlgorithmicMedia` or :code:`digitalCapture`
+   * - :code:`content_credentials_ai_generated`
+     - :code:`1` if the digital source type is :code:`trainedAlgorithmicMedia`
+       or :code:`compositeWithTrainedAlgorithmicMedia`
+   * - :code:`content_credentials_generator`
+     - Software having produced the content (action software agent or claim
+       generator)
+
+The mapping is defined in :file:`Configuration/Services/ExifTool/default.json`.
+
 ExifTool gradually added support for C2PA and the formats it can be read from
 (see the `version history <https://exiftool.org/history.html>`__):
 

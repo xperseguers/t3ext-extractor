@@ -16,6 +16,7 @@
 namespace Causal\Extractor\Tests\Functional\Service\ExifTool;
 
 use Causal\Extractor\Service\ExifTool\ExifToolService;
+use Causal\Extractor\Service\Extraction\ExifToolMetadataExtraction;
 use Causal\Extractor\Tests\Functional\AbstractFunctionalTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -64,5 +65,26 @@ class ExifToolServiceTest extends AbstractFunctionalTestCase
         self::assertSame('c2pa', $metadata['JUMDLabel']);
         self::assertSame('c2pa.created', $metadata['ActionsAction']);
         self::assertStringEndsWith('/algorithmicMedia', $metadata['ActionsDigitalSourceType']);
+    }
+
+    #[Test]
+    public function contentCredentialsAreMappedToFalFields(): void
+    {
+        $rawMetadata = $this->service->extractMetadataFromLocalFile(
+            dirname(__DIR__, 3) . '/Fixtures/c2pa/C.jpg'
+        );
+        $mapping = json_decode(
+            file_get_contents(dirname(__DIR__, 4) . '/Configuration/Services/ExifTool/default.json'),
+            true
+        );
+
+        $extraction = new ExifToolMetadataExtraction();
+        $method = new \ReflectionMethod($extraction, 'remapServiceOutput');
+        $metadata = $method->invoke($extraction, $rawMetadata, $mapping);
+
+        self::assertSame(1, $metadata['content_credentials']);
+        self::assertSame('algorithmicMedia', $metadata['content_credentials_source_type']);
+        self::assertSame(0, $metadata['content_credentials_ai_generated']);
+        self::assertSame('Make Test Images 0.33.1', $metadata['content_credentials_generator']);
     }
 }
