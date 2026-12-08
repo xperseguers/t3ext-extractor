@@ -35,6 +35,12 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 abstract class AbstractExtractionService implements ExtractorInterface
 {
     /**
+     * Maximum number of seconds between creation and modification of the
+     * metadata record for it to be considered as not edited yet.
+     */
+    protected const TIMESTAMP_TOLERANCE = 3;
+
+    /**
      * @var array
      */
     protected $settings;
@@ -163,12 +169,14 @@ abstract class AbstractExtractionService implements ExtractorInterface
 
         $metadata = $file->getMetaData();
 
-        if (!empty($metadata) && $metadata['crdate'] !== $metadata['tstamp']) {
+        if (!empty($metadata) && (int)($metadata['tstamp'] ?? 0) > (int)($metadata['crdate'] ?? 0) + self::TIMESTAMP_TOLERANCE) {
             // There's a design flaw in FAL, moving a file should not reindex it
             // because it will effectively lead to overriding any user-defined
             // value by metadata extracted by any extractor again.
             // We will do our small job to refuse to extract metadata if metadata
-            // modification timestamp is different from creation timestamp
+            // modification timestamp is later than creation timestamp. A small
+            // tolerance is needed because both timestamps may differ by a second
+            // right after the upload of a file.
             // See: https://forge.typo3.org/issues/91168
             return false;
         }
