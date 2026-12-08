@@ -26,11 +26,11 @@ use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
  * TYPO3 v14+, where the reports are standard backend modules.
  */
 #[AsController]
-final readonly class ServicesListReportController
+final class ServicesListReportController
 {
     public function __construct(
-        private ModuleTemplateFactory $moduleTemplateFactory,
-        private ExtractorsList $extractorsList
+        private readonly ModuleTemplateFactory $moduleTemplateFactory,
+        private readonly ExtractorsList $extractorsList
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
