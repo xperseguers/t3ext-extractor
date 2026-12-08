@@ -119,6 +119,11 @@ jobs:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ matrix.php-versions }}-${{ matrix.typo3-versions }}--${{ hashFiles('**/composer.json') }}
           restore-keys: ${{ runner.os }}-composer-${{ matrix.php-versions }}-${{ matrix.typo3-versions }}-
+      - name: Install ExifTool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
+          exiftool -ver
       - name: Install composer dependencies
         run: |
           composer require typo3/cms-core="${{ matrix.typo3-versions }}" --with-all-dependencies --no-progress --prefer-dist --optimize-autoloader
