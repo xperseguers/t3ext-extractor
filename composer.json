@@ -35,7 +35,7 @@
     "ext-zip": "*",
     "typo3/cms-core": "^12 || ^13 || ^14",
     "typo3/cms-filemetadata": "^12 || ^13 || ^14",
-    "james-heinrich/getid3": "^1.9"
+    "james-heinrich/getid3": "^1.9.29"
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "~3.95.10",
@@ -70,7 +70,7 @@
     "extension-create-libs": [
       "mkdir -p Libraries/temp",
       "[ -f $HOME/.composer/vendor/bin/phar-composer ] || composer global require clue/phar-composer",
-      "if [ ! -f Libraries/getid3.phar ]; then cd Libraries/temp && composer require james-heinrich/getid3=^1.9.25 && composer config classmap-authoritative true && composer config prepend-autoloader false && composer dump-autoload; fi",
+      "if [ ! -f Libraries/getid3.phar ]; then cd Libraries/temp && composer require james-heinrich/getid3=^1.9.29 && composer config classmap-authoritative true && composer config prepend-autoloader false && composer dump-autoload; fi",
       "[ -f Libraries/getid3.phar ] || $HOME/.composer/vendor/bin/phar-composer build Libraries/temp/ Libraries/getid3.phar",
       "chmod -x Libraries/*.phar",
       "rm -rf Libraries/temp"
