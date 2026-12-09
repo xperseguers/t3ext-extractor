@@ -96,11 +96,11 @@
   },
   "extra": {
     "branch-alias": {
-      "dev-master": "2.6.x-dev"
+      "dev-master": "2.7.x-dev"
     },
     "typo3/cms": {
       "extension-key": "extractor",
-      "version": "2.6.2",
+      "version": "2.7.0-dev",
       "Package": {
         "providesPackages": {}
       },
