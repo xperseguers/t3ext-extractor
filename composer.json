@@ -86,12 +86,6 @@
     ],
     "extension-clean": [
       "rm -rf Libraries"
-    ],
-    "cs": [
-      "php-cs-fixer fix -v --dry-run --config .php-cs-fixer.php"
-    ],
-    "csfix": [
-      "php-cs-fixer fix -v --config .php-cs-fixer.php"
     ]
   },
   "extra": {
