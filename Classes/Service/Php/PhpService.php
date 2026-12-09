@@ -16,6 +16,7 @@
 namespace Causal\Extractor\Service\Php;
 
 use Causal\Extractor\Service\AbstractService;
+use Causal\Extractor\Utility\C2paReader;
 use Causal\Extractor\Utility\ColorSpace;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -542,6 +543,9 @@ class PhpService extends AbstractService
                 $metadata['ColorSpace'] = $colorSpace;
             }
         }
+
+        // Content Credentials (C2PA), mimicking the tags reported by ExifTool
+        $metadata = array_merge($metadata, C2paReader::read($fileName));
 
         return $metadata;
     }

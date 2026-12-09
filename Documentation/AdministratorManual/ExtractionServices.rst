@@ -45,10 +45,22 @@ Content Credentials (C2PA)
 --------------------------
 
 `Content Credentials <https://contentcredentials.org/>`__ (C2PA manifests,
-embedded in the file as JUMBF) are not parsed by Extractor itself: they are read
-by `ExifTool <https://exiftool.org/>`__. Reading them thus requires ExifTool to
-be installed, enabled in the extension configuration (:code:`enable_tools_exiftool`)
-and its path to be set (:code:`tools_exiftool`).
+embedded in the file as JUMBF) can be read by two extraction services:
+
+ExifTool
+   Reads them from many file formats (see the table below). Requires
+   `ExifTool <https://exiftool.org/>`__ to be installed, enabled in the extension
+   configuration (:code:`enable_tools_exiftool`) and its path to be set
+   (:code:`tools_exiftool`).
+
+PHP
+   Needs nothing to be installed, but understands only JPEG, PNG and WebP images
+   (the PHP service has its own, minimal, reader of the manifest). Files in
+   other formats are ignored. The mapping is defined in
+   :file:`Configuration/Services/Php/default.json`.
+
+If ExifTool is not available, the PHP service is thus enough to detect e.g.
+AI-generated images, as long as they are JPEG, PNG or WebP.
 
 The following fields of :code:`sys_file_metadata` are populated from the
 manifest (they are read-only in the backend, in a dedicated tab):
@@ -71,7 +83,17 @@ manifest (they are read-only in the backend, in a dedicated tab):
      - Software having produced the content (action software agent or claim
        generator)
 
-The mapping is defined in :file:`Configuration/Services/ExifTool/default.json`.
+The mapping for ExifTool is defined in :file:`Configuration/Services/ExifTool/default.json`.
+
+Whatever the service, the values are collected from all manifests of the file,
+including the ones of ingredients (the original files an image has been derived
+from). As a result, an AI-generated image which has been edited afterwards with
+a Content Credentials aware tool is still flagged as such. Please note that:
+
+- The manifest is only detected and read, not validated (neither the signature
+  nor the hashes are verified).
+- Manifests stored outside of the file (remote manifests only referenced by a
+  link) are not detected.
 
 ExifTool gradually added support for C2PA and the formats it can be read from
 (see the `version history <https://exiftool.org/history.html>`__):
