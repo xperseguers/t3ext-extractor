@@ -15,6 +15,7 @@
 
 namespace Causal\Extractor\Tests\Functional\Service\Php;
 
+use Causal\Extractor\Service\Extraction\PhpMetadataExtraction;
 use Causal\Extractor\Service\Php\PhpService;
 use Causal\Extractor\Tests\Functional\AbstractFunctionalTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +33,37 @@ class PhpServiceTest extends AbstractFunctionalTestCase
     {
         parent::setUp();
         $this->service = new PhpService();
+    }
+
+    #[Test]
+    public function extractContentCredentials(): void
+    {
+        $fileName = dirname(__DIR__, 3) . '/Fixtures/c2pa/ocsp.jpg';
+        $rawMetadata = $this->service->extractMetadataFromLocalFile($fileName);
+
+        self::assertSame('c2pa', $rawMetadata['JUMDLabel']);
+
+        $mapping = json_decode(
+            file_get_contents(dirname(__DIR__, 4) . '/Configuration/Services/Php/default.json'),
+            true
+        );
+        $extraction = new PhpMetadataExtraction();
+        $method = new \ReflectionMethod($extraction, 'remapServiceOutput');
+        $metadata = $method->invoke($extraction, $rawMetadata, $mapping);
+
+        self::assertSame(1, $metadata['content_credentials']);
+        self::assertSame('trainedAlgorithmicMedia', $metadata['content_credentials_source_type']);
+        self::assertSame(1, $metadata['content_credentials_ai_generated']);
+        self::assertSame('Adobe Firefly', $metadata['content_credentials_generator']);
+    }
+
+    #[Test]
+    public function extractContentCredentialsFromImageWithoutManifest(): void
+    {
+        $fileName = dirname(__DIR__, 3) . '/Fixtures/orientation/orientation-6.jpg';
+        $rawMetadata = $this->service->extractMetadataFromLocalFile($fileName);
+
+        self::assertArrayNotHasKey('JUMDLabel', $rawMetadata);
     }
 
     #[Test]

@@ -87,4 +87,41 @@ class ExifToolServiceTest extends AbstractFunctionalTestCase
         self::assertSame(0, $metadata['content_credentials_ai_generated']);
         self::assertSame('Make Test Images 0.33.1', $metadata['content_credentials_generator']);
     }
+
+    #[Test]
+    public function extractContentCredentialsOfAllManifests(): void
+    {
+        $metadata = $this->service->extractMetadataFromLocalFile(
+            dirname(__DIR__, 3) . '/Fixtures/c2pa/ocsp.jpg'
+        );
+
+        self::assertSame(
+            [
+                'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia',
+                'http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia',
+            ],
+            $metadata['ActionsDigitalSourceType']
+        );
+        self::assertCount(2, $metadata['Claim_generator']);
+    }
+
+    #[Test]
+    public function contentCredentialsOfAllManifestsAreMappedToFalFields(): void
+    {
+        $rawMetadata = $this->service->extractMetadataFromLocalFile(
+            dirname(__DIR__, 3) . '/Fixtures/c2pa/ocsp.jpg'
+        );
+        $mapping = json_decode(
+            file_get_contents(dirname(__DIR__, 4) . '/Configuration/Services/ExifTool/default.json'),
+            true
+        );
+
+        $extraction = new ExifToolMetadataExtraction();
+        $method = new \ReflectionMethod($extraction, 'remapServiceOutput');
+        $metadata = $method->invoke($extraction, $rawMetadata, $mapping);
+
+        self::assertSame(1, $metadata['content_credentials']);
+        self::assertSame('trainedAlgorithmicMedia', $metadata['content_credentials_source_type']);
+        self::assertSame(1, $metadata['content_credentials_ai_generated']);
+    }
 }

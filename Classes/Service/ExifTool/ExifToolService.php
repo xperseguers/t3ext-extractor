@@ -103,7 +103,57 @@ class ExifToolService extends AbstractService
             $metadata[0]['Creator'] = end($metadata[0]['Creator']);
         }
 
-        return $metadata[0];
+        $metadata = $metadata[0];
+
+        $labels = $metadata['JUMDLabel'] ?? [];
+        if (in_array('c2pa', is_array($labels) ? $labels : [$labels], true)) {
+            $metadata = array_merge($metadata, $this->extractContentCredentials($fileName));
+        }
+
+        return $metadata;
+    }
+
+    /**
+     * Extracts the Content Credentials (C2PA) of all the manifests of a file.
+     *
+     * By default, ExifTool reports a single value per tag name, which is the
+     * one of the first (i.e., oldest) manifest. Duplicates are thus requested
+     * (with their document number, as group) and merged back into a list.
+     *
+     * @param string $fileName Path to the file
+     * @return array
+     */
+    protected function extractContentCredentials(string $fileName): array
+    {
+        $exifToolCommand = $this->getExifTool() . ' -j -a -G3'
+            . ' -ActionsAction -ActionsDigitalSourceType -ActionsSoftwareAgent'
+            . ' -Claim_generator -Claim_Generator_InfoName '
+            . CommandUtility::escapeShellArgument($fileName);
+
+        $shellOutput = [];
+        CommandUtility::exec($exifToolCommand, $shellOutput);
+
+        $output = json_decode(implode('', $shellOutput), true);
+        $metadata = [];
+        foreach ($output[0] ?? [] as $key => $value) {
+            // Remove the group, e.g., "Doc1-2-1-4:ActionsDigitalSourceType"
+            $tag = substr((string)strrchr(':' . $key, ':'), 1);
+            if ($tag === 'SourceFile') {
+                continue;
+            }
+            foreach ((array)$value as $item) {
+                if (is_scalar($item) && (string)$item !== '') {
+                    $metadata[$tag][] = $item;
+                }
+            }
+        }
+
+        foreach ($metadata as $tag => $values) {
+            $values = array_values(array_unique($values));
+            $metadata[$tag] = count($values) === 1 ? $values[0] : $values;
+        }
+
+        return $metadata;
     }
 
     /**
