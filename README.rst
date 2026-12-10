@@ -41,6 +41,9 @@ it will fall back to PHP's built-in EXIF and IPTC library.
 For PDF, external tool
 `pdfinfo <https://www.xpdfreader.com/pdfinfo-man.html>`__ will be used.
 
+Metadata of online media (YouTube and Vimeo) may be fetched from the API of the
+provider. This is disabled by default and requires an API key, see the manual.
+
 
 Read more in the
 `manual <https://docs.typo3.org/p/causal/extractor/main/en-us/>`__.

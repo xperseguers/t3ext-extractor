@@ -1,0 +1,12 @@
+{
+    "kind": "youtube#video",
+    "id": "abc123",
+    "snippet": {
+        "title": "  A sample YouTube video ",
+        "description": "Sample description\nwith two lines.",
+        "channelTitle": "Sample channel"
+    },
+    "contentDetails": {
+        "duration": "PT1H2M3S"
+    }
+}

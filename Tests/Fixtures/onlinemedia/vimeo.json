@@ -1,0 +1,9 @@
+{
+    "uri": "/videos/123456",
+    "name": "A sample Vimeo video",
+    "description": "Sample description",
+    "duration": 62,
+    "user": {
+        "name": "Sample publisher"
+    }
+}

@@ -1,0 +1,29 @@
+[
+    {
+      "FAL": "title",
+      "DATA": [
+        "youtube|snippet|title->Causal\\Extractor\\Utility\\SimpleString::trim",
+        "vimeo|name->Causal\\Extractor\\Utility\\SimpleString::trim"
+      ]
+    },
+    {
+      "FAL": "duration",
+      "DATA": [
+        "youtube|contentDetails|duration->Causal\\Extractor\\Utility\\YoutubeTime::toSeconds",
+        "vimeo|duration->Causal\\Extractor\\Utility\\Number::castInteger"
+      ]
+    },
+    {
+      "FAL": "description",
+      "DATA": [
+        "youtube|snippet|description",
+        "vimeo|description"
+      ]
+    },
+    {
+      "FAL": "publisher",
+      "DATA": [
+        "vimeo|user|name->Causal\\Extractor\\Utility\\SimpleString::trim"
+      ]
+    }
+]
