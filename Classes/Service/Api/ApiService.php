@@ -14,75 +14,51 @@
 
 namespace Causal\Extractor\Service\Api;
 
-use Causal\Extractor\Service\AbstractService;
-// use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
-// use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Resource\OnlineMedia\Helpers\OnlineMediaHelperRegistry;
-use TYPO3\CMS\Core\Resource\File;
 use Causal\Extractor\Resource\Event\AfterMetadataExtractedEvent;
+use Causal\Extractor\Service\AbstractService;
+use TYPO3\CMS\Core\Http\RequestFactory;
+use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\OnlineMedia\Helpers\OnlineMediaHelperRegistry;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
- * A ApiService service implementation.
+ * Service fetching metadata of online media (YouTube, Vimeo) from their API.
  *
  * @author      Martin Kristensen <mkr@imh.dk> + Daniel Damm <dad@imh.dk>
  * @license     http://www.gnu.org/copyleft/gpl.html
  */
 class ApiService extends AbstractService
 {
-    /** @var array */
+    /**
+     * File extensions used by FAL for online media.
+     *
+     * @var string[]
+     */
     protected $onlineExtensions = [
-        'youtube',  // VIDEOTYPE_YOUTUBE
-        'vimeo',    // VIDEOTYPE_VIMEO
+        'youtube',
+        'vimeo',
     ];
-
 
     /**
      * Returns a list of supported file types.
      *
-     * @return array
+     * @return string[]
      */
     public function getSupportedFileExtensions()
     {
-        return array_merge(
-            $this->onlineExtensions
-        );
+        return $this->onlineExtensions;
     }
-
 
     /**
-     * Takes a file reference and extracts its metadata.
+     * Not applicable: online media have no meaningful local file content.
      *
-     * @param \TYPO3\CMS\Core\Resource\File $file Path to the file
+     * @param string $fileName
      * @return array
-     * @see \Causal\ImageAutoresize\Utility\ImageUtility::getMetadata()
      */
-    public function extractMetadataFromLocalFile($file)
+    public function extractMetadataFromLocalFile($fileName)
     {
-        $fileName = $file->getForLocalProcessing(false);
-        $extension = strtolower(substr($fileName, strrpos($fileName, '.') + 1));
-
-        try {
-            switch (true) {
-                case $extension === 'youtube':
-                    $metadata['youtube'] = $this->extractMetadataFromYoutube($file);
-                    break;
-                case $extension === 'vimeo':
-                    $metadata['vimeo'] = $this->extractMetadataFromVimeo($file);
-                    break;
-                default:
-                    $metadata = [];
-                    break;
-            }
-            $this->cleanupTempFile($fileName, $file);
-
-            static::getLogger()->debug('Metadata extracted', $metadata);
-        } catch (\Exception $e) {
-            static::getLogger()->error('Error while extracting metadata from file', ['exception' => $e]);
-            $metadata = [];
-        }
-        return $metadata;
+        return [];
     }
-
 
     /**
      * Takes a file reference and extracts its metadata.
@@ -99,101 +75,112 @@ class ApiService extends AbstractService
                 'identifier' => $file->getCombinedIdentifier(),
             ]
         );
-        $metadata = $this->extractMetadataFromLocalFile($file);
 
-        // Emit Signal after metadata has been extracted
-        if ($this->eventDispatcher !== null) {
-            $event = new AfterMetadataExtractedEvent($file, $metadata);
-            $this->eventDispatcher->dispatch($event);
-            $metadata = $event->getMetadata();
-        } else {
-            $this->getSignalSlotDispatcher()->dispatch(
-                self::class,
-                'postMetaDataExtraction',
-                [
-                    $file,
-                    &$metadata
-                ]
-            );
+        $metadata = [];
+        try {
+            switch (strtolower($file->getExtension())) {
+                case 'youtube':
+                    $metadata['youtube'] = $this->extractMetadataFromYoutube($file);
+                    break;
+                case 'vimeo':
+                    $metadata['vimeo'] = $this->extractMetadataFromVimeo($file);
+                    break;
+            }
+            static::getLogger()->debug('Metadata extracted', $metadata);
+        } catch (\Exception $e) {
+            static::getLogger()->error('Error while extracting metadata from file', ['exception' => $e]);
+            $metadata = [];
         }
 
-        return $metadata;
+        $event = new AfterMetadataExtractedEvent($file, $metadata);
+        $this->eventDispatcher->dispatch($event);
+
+        return $event->getMetadata();
     }
 
-
     /**
-     * Fetch metadata from a youtube video.
+     * Fetches metadata from a YouTube video.
      *
-     * @param \TYPO3\CMS\Core\Resource\File $file File object
+     * @param File $file
      * @return array
      */
-    protected function extractMetadataFromYoutube($file)
+    protected function extractMetadataFromYoutube(File $file): array
     {
-        static::getLogger()->debug('Fetching metadata from Youtube API');
-        $metadata = [];
+        $apiKey = trim((string)($this->settings['youtube_api_key'] ?? ''));
+        if ($apiKey === '') {
+            static::getLogger()->warning('No YouTube API key configured, skipping metadata extraction');
+            return [];
+        }
 
-        $params = array(
+        $apiUrl = ($this->settings['youtube_api_base'] ?? '') . '?' . http_build_query([
             'part' => 'contentDetails,snippet',
             'id' => $this->getMediaId($file),
-            'key' => $this->settings['youtube_api_key'],
-        );
+            'key' => $apiKey,
+        ]);
+        $result = $this->fetchJson($apiUrl);
 
-        $api_url = $this->settings['youtube_api_base'] . '?' . http_build_query($params);
-        $result = json_decode(@file_get_contents($api_url), true);
-
-        if(empty($result['items'][0])) {
-            return [];
-        }
-        $metadata = $result['items'][0];
-
-        return $metadata;
+        return $result['items'][0] ?? [];
     }
 
-
     /**
-     * Fetch metadata from a Vimeo video.
+     * Fetches metadata from a Vimeo video.
      *
-     * @param \TYPO3\CMS\Core\Resource\File $file File object
+     * @param File $file
      * @return array
      */
-    protected function extractMetadataFromVimeo($file)
+    protected function extractMetadataFromVimeo(File $file): array
     {
-        static::getLogger()->debug('Fetching metadata from Vimeo API');
-        $metadata = [];
-        
-        // Create a stream - setting headers for authentication
-        $opts = array(
-            'http'=>array(
-            'method'=>"GET",
-            'header'=>"cache-control: no-cache\r\n" .
-                        "authorization: Bearer ". $this->settings['vimeo_api_key'] ."\r\n"
-            )
-        );
-    
-        // Build URI with Params and open the file using the HTTP headers set above
-        $api_url = $this->settings['vimeo_api_base'] . $this->getMediaId($file);
-        $result = json_decode(@file_get_contents($api_url, false, stream_context_create($opts)), true);
-
-        if(empty($result)) {
+        $apiKey = trim((string)($this->settings['vimeo_api_key'] ?? ''));
+        if ($apiKey === '') {
+            static::getLogger()->warning('No Vimeo API key configured, skipping metadata extraction');
             return [];
         }
-        $metadata = $result;
 
-        return $metadata;
+        $apiUrl = ($this->settings['vimeo_api_base'] ?? '') . $this->getMediaId($file);
+        return $this->fetchJson($apiUrl, ['Authorization' => 'Bearer ' . $apiKey]);
     }
 
+    /**
+     * Fetches an URL and decodes its JSON response.
+     *
+     * @param string $url
+     * @param array $headers
+     * @return array Empty array in case of error
+     */
+    protected function fetchJson(string $url, array $headers = []): array
+    {
+        try {
+            $response = GeneralUtility::makeInstance(RequestFactory::class)->request($url, 'GET', [
+                'headers' => $headers,
+                'timeout' => 10,
+                'http_errors' => false,
+            ]);
+        } catch (\Exception $e) {
+            static::getLogger()->error('Online media API request failed', ['exception' => $e]);
+            return [];
+        }
+
+        if ($response->getStatusCode() !== 200) {
+            // Do not log the URL: it may contain the API key
+            static::getLogger()->error('Online media API returned an error', [
+                'status' => $response->getStatusCode(),
+            ]);
+            return [];
+        }
+
+        $result = json_decode((string)$response->getBody(), true);
+        return is_array($result) ? $result : [];
+    }
 
     /**
-     * Fetch online media id from file.
+     * Returns the online media id of a file.
      *
-     * @param \TYPO3\CMS\Core\Resource\File $file File object
+     * @param File $file
      * @return string
      */
-    protected function getMediaId($file)
+    protected function getMediaId(File $file): string
     {
-                $onlineMediaHelper = OnlineMediaHelperRegistry::getInstance()->getOnlineMediaHelper($file);
-                $mediaId = $onlineMediaHelper->getOnlineMediaId($file);
-
-                return $mediaId;
+        $helper = OnlineMediaHelperRegistry::getInstance()->getOnlineMediaHelper($file);
+        return (string)$helper->getOnlineMediaId($file);
     }
 }

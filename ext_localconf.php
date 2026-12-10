@@ -22,8 +22,8 @@ defined('TYPO3') || die();
         if (!isset($settings['enable_php']) || (bool)$settings['enable_php']) {
             $extractorRegistry->registerExtractionService(\Causal\Extractor\Service\Extraction\PhpMetadataExtraction::class);
         }
-        // Mind the "!isset" in test below to be backward compatible
-        if (!isset($settings['enable_api']) || (bool)$settings['enable_api']) {
+        // Opt-in only, as this service performs external HTTP requests
+        if (!empty($settings['enable_api'])) {
             $extractorRegistry->registerExtractionService(\Causal\Extractor\Service\Extraction\ApiMetadataExtraction::class);
         }
     }

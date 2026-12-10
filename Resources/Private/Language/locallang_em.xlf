@@ -119,17 +119,11 @@
             <trans-unit id="settings.online_youtube_api_base">
                 <source>Baseurl for Youtube Api calls</source>
             </trans-unit>
-            <trans-unit id="settings.online_youtube_thumbnail_base">
-                <source>Url for Youtube thumbnail provider</source>
-            </trans-unit>
             <trans-unit id="settings.online_vimeo_api_key">
                 <source>API key (access token) for Vimeo: https://developer.vimeo.com/api/authentication</source>
             </trans-unit>
             <trans-unit id="settings.online_vimeo_api_base">
                 <source>Baseurl for Vimeo Api calls</source>
-            </trans-unit>
-            <trans-unit id="settings.online_vimeo_thumbnail_base">
-                <source>Url for Vimeo thumbnail provider</source>
             </trans-unit>
         </body>
     </file>
