@@ -29,6 +29,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class ApiService extends AbstractService
 {
+    protected const DEFAULT_YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3/videos';
+    protected const DEFAULT_VIMEO_API_BASE = 'https://api.vimeo.com/videos/';
+
     /**
      * File extensions used by FAL for online media.
      *
@@ -112,7 +115,7 @@ class ApiService extends AbstractService
             return [];
         }
 
-        $apiUrl = ($this->settings['youtube_api_base'] ?? '') . '?' . http_build_query([
+        $apiUrl = (($this->settings['youtube_api_base'] ?? '') ?: self::DEFAULT_YOUTUBE_API_BASE) . '?' . http_build_query([
             'part' => 'contentDetails,snippet',
             'id' => $this->getMediaId($file),
             'key' => $apiKey,
@@ -136,7 +139,7 @@ class ApiService extends AbstractService
             return [];
         }
 
-        $apiUrl = ($this->settings['vimeo_api_base'] ?? '') . $this->getMediaId($file);
+        $apiUrl = (($this->settings['vimeo_api_base'] ?? '') ?: self::DEFAULT_VIMEO_API_BASE) . $this->getMediaId($file);
         return $this->fetchJson($apiUrl, ['Authorization' => 'Bearer ' . $apiKey]);
     }
 
@@ -180,7 +183,7 @@ class ApiService extends AbstractService
      */
     protected function getMediaId(File $file): string
     {
-        $helper = OnlineMediaHelperRegistry::getInstance()->getOnlineMediaHelper($file);
+        $helper = GeneralUtility::makeInstance(OnlineMediaHelperRegistry::class)->getOnlineMediaHelper($file);
         return (string)$helper->getOnlineMediaId($file);
     }
 }
