@@ -22,6 +22,82 @@ detailed information about each of them.
    types.
 
 
+.. _admin-manual-online-media:
+
+Online media (YouTube and Vimeo)
+--------------------------------
+
+The "API" extraction service fetches metadata of online media added to the
+File Abstraction Layer (files with the extension :code:`youtube` or
+:code:`vimeo`, created by TYPO3 when you add a video by its URL) from the API of
+the provider. The following fields of :code:`sys_file_metadata` are populated:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 37 38
+
+   * - Field
+     - YouTube
+     - Vimeo
+   * - :code:`title`
+     - Title of the video
+     - Name of the video
+   * - :code:`description`
+     - Description of the video
+     - Description of the video
+   * - :code:`duration`
+     - Duration (in seconds)
+     - Duration (in seconds)
+   * - :code:`publisher`
+     - (not available)
+     - Name of the owner of the video
+
+The mapping is defined in :file:`Configuration/Services/Api/onlinemedia.json`.
+
+.. important::
+   This service is disabled by default: unlike the other services, it
+   contacts an external server each time metadata of an online media is
+   extracted. Enable it with the option :code:`enable_api` in the extension
+   configuration (:menuselection:`Admin Tools --> Settings --> Extension
+   Configuration --> extractor`) and set the API key of each provider you use
+   (tab "Online Media"). Without a key, the provider is skipped and a warning is
+   logged.
+
+YouTube
+   Requires an API key for the
+   `YouTube Data API v3 <https://developers.google.com/youtube/v3/getting-started>`__
+   (:code:`youtube_api_key`). Create a project in the Google Cloud Console,
+   enable "YouTube Data API v3" and create an API key (restricting it to this
+   API is recommended). The free daily quota is largely sufficient: one request
+   (one quota unit) is made per extraction.
+
+Vimeo
+   Requires an access token of an `app on Vimeo
+   <https://developer.vimeo.com/apps>`__ (:code:`vimeo_api_key`): create an app,
+   then generate a personal access token under :guilabel:`Authentication`.
+   The scope "Public" is enough for public videos.
+
+The base URLs of the APIs can be changed with :code:`youtube_api_base` and
+:code:`vimeo_api_base` (e.g., to go through a proxy).
+
+.. note::
+   - The API keys are stored in clear text in the extension configuration
+     (:file:`config/system/settings.php`). Do not commit them: you may rather
+     set them from your :file:`config/system/additional.php`, e.g., from
+     environment variables.
+   - Network requests use the HTTP settings of TYPO3
+     (:code:`$GLOBALS['TYPO3_CONF_VARS']['HTTP']`, e.g., for a proxy) with a
+     timeout of 10 seconds. Failures (invalid key, quota exceeded, unknown
+     video, network error) are logged (see :ref:`admin-manual-logging`) and the
+     metadata are left untouched.
+   - Only public videos with a public access token have been tested. Private or
+     unlisted Vimeo videos may require additional scopes of the access token
+     (e.g., :code:`private`), and videos restricted by their owner may not
+     return any metadata. Further testing may be needed: if you find
+     something, please `open a ticket
+     <https://github.com/xperseguers/t3ext-extractor/issues>`__.
+
+
 .. _admin-manual-exif-orientation:
 
 Images with an EXIF orientation

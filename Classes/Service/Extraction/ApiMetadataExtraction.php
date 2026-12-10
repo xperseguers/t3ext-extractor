@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -14,11 +15,12 @@
 
 namespace Causal\Extractor\Service\Extraction;
 
+use Causal\Extractor\Service\Api\ApiService;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
- * A service to extract metadata from files using API
+ * A service to extract metadata of online media (YouTube, Vimeo) using their API.
  *
  * @author      Martin Kristensen <mkr@imh.dk>
  * @license     http://www.gnu.org/copyleft/gpl.html
@@ -26,7 +28,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 class ApiMetadataExtraction extends AbstractExtractionService
 {
     /**
-     * @var integer
+     * @var int
      */
     protected $priority = 50;
 
@@ -35,8 +37,10 @@ class ApiMetadataExtraction extends AbstractExtractionService
      */
     protected $serviceName = 'Api';
 
+    protected ?ApiService $apiService = null;
+
     /**
-     * ApiMetadataExtraction constructor.
+     * Constructor.
      */
     public function __construct()
     {
@@ -50,7 +54,7 @@ class ApiMetadataExtraction extends AbstractExtractionService
      * Checks if the given file can be processed by this extractor.
      *
      * @param File $file
-     * @return boolean
+     * @return bool
      */
     protected function _canProcess(File $file): bool
     {
@@ -83,20 +87,17 @@ class ApiMetadataExtraction extends AbstractExtractionService
     }
 
     /**
-     * Returns a API service.
+     * Returns the API service.
      *
-     * @return \Causal\Extractor\Service\Api\ApiService
+     * @return ApiService
      */
-    protected function getApiService()
+    protected function getApiService(): ApiService
     {
-        /** @var \Causal\Extractor\Service\Api\ApiService $apiService */
-        static $apiService = null;
-
-        if ($apiService === null) {
-            $apiService = GeneralUtility::makeInstance(\Causal\Extractor\Service\Api\ApiService::class);
+        if ($this->apiService === null) {
+            $this->apiService = GeneralUtility::makeInstance(ApiService::class);
         }
 
-        return $apiService;
+        return $this->apiService;
     }
 
     /**
