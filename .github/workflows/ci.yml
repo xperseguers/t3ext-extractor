@@ -123,8 +123,18 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-${{ matrix.php-versions }}-${{ matrix.typo3-versions }}-
       - name: Install ExifTool
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
+          # The package lists of the mirrors are sometimes unavailable for a short time on the runners
+          for attempt in 1 2 3 4; do
+            if sudo apt-get update -o Acquire::Retries=5 && sudo apt-get install -y --no-install-recommends libimage-exiftool-perl; then
+              break
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo 'Could not install libimage-exiftool-perl' >&2
+              exit 1
+            fi
+            echo "Installation of libimage-exiftool-perl failed (attempt $attempt), retrying..." >&2
+            sleep $((attempt * 10))
+          done
           exiftool -ver
       - name: Install composer dependencies
         run: |
