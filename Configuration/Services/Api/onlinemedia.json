@@ -16,8 +16,8 @@
     {
       "FAL": "description",
       "DATA": [
-        "youtube|snippet|description->Causal\\Extractor\\Utility\\SimpleString::trim",
-        "vimeo|description->Causal\\Extractor\\Utility\\SimpleString::trim"
+        "youtube|snippet|description",
+        "vimeo|description"
       ]
     },
     {

@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -81,13 +82,20 @@ class ApiService extends AbstractService
 
         $metadata = [];
         try {
-            switch (strtolower($file->getExtension())) {
+            $extension = strtolower($file->getExtension());
+            switch ($extension) {
                 case 'youtube':
-                    $metadata['youtube'] = $this->extractMetadataFromYoutube($file);
+                    $data = $this->extractMetadataFromYoutube($file);
                     break;
                 case 'vimeo':
-                    $metadata['vimeo'] = $this->extractMetadataFromVimeo($file);
+                    $data = $this->extractMetadataFromVimeo($file);
                     break;
+                default:
+                    $data = [];
+            }
+            // Do not return an empty entry (e.g., failed request): it would be mapped to bogus values
+            if ($data !== []) {
+                $metadata[$extension] = $data;
             }
             static::getLogger()->debug('Metadata extracted', $metadata);
         } catch (\Exception $e) {

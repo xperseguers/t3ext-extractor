@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -25,11 +26,15 @@ class YoutubeTime
     /**
      * Convert Youtube time
      *
-     * @param string $youtubeTime
-     * @return int
+     * @param string|null $youtubeTime ISO 8601 duration (e.g., PT3M34S)
+     * @return int|null Number of seconds or null if no duration was given
      */
-    public static function toSeconds($youtubeTime) : int
+    public static function toSeconds(?string $youtubeTime): ?int
     {
+        if ($youtubeTime === null) {
+            return null;
+        }
+
         $start = new \DateTime('@0'); // Unix epoch
         $start->add(new \DateInterval($youtubeTime));
         return (int)$start->format('U');

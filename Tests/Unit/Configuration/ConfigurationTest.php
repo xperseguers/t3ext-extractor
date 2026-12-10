@@ -39,6 +39,7 @@ class ConfigurationTest extends UnitTestCase
     public static function serviceProvider(): array
     {
         return [
+            'Api' => ['Api'],
             'ExifTool' => ['ExifTool'],
             'Pdfinfo' => ['Pdfinfo'],
             'Php' => ['Php'],
