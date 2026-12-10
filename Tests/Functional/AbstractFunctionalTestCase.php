@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -14,37 +15,33 @@
 
 namespace Causal\Extractor\Tests\Functional;
 
-use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\PathUtility;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * Abtract functional test class.
+ * Abstract functional test class.
  */
-class AbstractFunctionalTestCase extends \TYPO3\CMS\Core\Tests\UnitTestCase
+abstract class AbstractFunctionalTestCase extends FunctionalTestCase
 {
+    protected array $coreExtensionsToLoad = ['filemetadata'];
+
+    protected array $testExtensionsToLoad = ['causal/extractor'];
 
     /**
      * Returns a list of file names for fixture assets.
      *
-     * @param string $type
-     * @return array
+     * @return array<string, string>
      */
-    protected function getFixtureAssets($type)
+    protected static function getFixtureAssets(string $type): array
     {
-        $fixturesPath = ExtensionManagementUtility::extPath('extractor') . 'Tests/Fixtures/' . $type . '/';
-        $files = GeneralUtility::getFilesInDir($fixturesPath);
+        $fixturesPath = dirname(__DIR__) . '/Fixtures/' . $type . '/';
 
         $assets = [];
-        foreach ($files as $file) {
-            $fileName = $fixturesPath . $file;
-            $baseName = PathUtility::basename($fileName);
-            if ($baseName{0} !== '.') {
-                $assets[$baseName] = $fileName;
+        foreach (scandir($fixturesPath) as $baseName) {
+            if ($baseName[0] !== '.') {
+                $assets[$baseName] = $fixturesPath . $baseName;
             }
         }
 
         return $assets;
     }
-
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -14,14 +15,15 @@
 
 namespace Causal\Extractor\Service\Extraction;
 
+use Causal\Extractor\Resource\FileReplacementRegistry;
 use Causal\Extractor\Utility\CategoryHelper;
 use Causal\Extractor\Utility\ExtensionHelper;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Resource\Exception\InsufficientFolderAccessPermissionsException;
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FolderInterface;
 use TYPO3\CMS\Core\Resource\Index\ExtractorInterface;
-use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -34,6 +36,12 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 abstract class AbstractExtractionService implements ExtractorInterface
 {
     /**
+     * Maximum number of seconds between creation and modification of the
+     * metadata record for it to be considered as not edited yet.
+     */
+    protected const TIMESTAMP_TOLERANCE = 3;
+
+    /**
      * @var array
      */
     protected $settings;
@@ -42,22 +50,7 @@ abstract class AbstractExtractionService implements ExtractorInterface
      * @var string
      * @abstract
      */
-    protected $serviceName = null;
-
-    /**
-     * AbstractService constructor.
-     */
-    public function __construct()
-    {
-        $typo3Branch = class_exists(\TYPO3\CMS\Core\Information\Typo3Version::class)
-            ? (new \TYPO3\CMS\Core\Information\Typo3Version())->getBranch()
-            : TYPO3_branch;
-        if (version_compare($typo3Branch, '9.0', '<')) {
-            $this->settings = unserialize($GLOBALS['TYPO3_CONF_VARS']['EXT']['extConf']['extractor'] ?? '') ?? [];
-        } else {
-            $this->settings = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('extractor') ?? [];
-        }
-    }
+    protected $serviceName;
 
     /**
      * @var array
@@ -75,6 +68,14 @@ abstract class AbstractExtractionService implements ExtractorInterface
      * @var int
      */
     protected $priority = 1;
+
+    /**
+     * AbstractService constructor.
+     */
+    public function __construct()
+    {
+        $this->settings = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('extractor') ?? [];
+    }
 
     /**
      * Returns an array of supported file types.
@@ -125,7 +126,7 @@ abstract class AbstractExtractionService implements ExtractorInterface
      *
      * Should be between 1 and 100, 100 is more important than 1.
      *
-     * @return integer
+     * @return int
      */
     public function getPriority()
     {
@@ -137,7 +138,7 @@ abstract class AbstractExtractionService implements ExtractorInterface
      *
      * Should be between 1 and 100, 100 means runs as first service, 1 runs at last service.
      *
-     * @return integer
+     * @return int
      */
     public function getExecutionPriority()
     {
@@ -167,23 +168,25 @@ abstract class AbstractExtractionService implements ExtractorInterface
             // Just go on, we cannot do anything about it
         }
 
-        $typo3Branch = class_exists(\TYPO3\CMS\Core\Information\Typo3Version::class)
-            ? (new \TYPO3\CMS\Core\Information\Typo3Version())->getBranch()
-            : TYPO3_branch;
-        if (version_compare($typo3Branch, '10.0', '<')) {
-            $metadata = $file->_getMetaData();
-        } else {
-            $metadata = $file->getMetaData();
-        }
+        $metadata = $file->getMetaData();
 
-        if (!empty($metadata) && $metadata['crdate'] !== $metadata['tstamp']) {
+        if (!empty($metadata) && (int)($metadata['tstamp'] ?? 0) > (int)($metadata['crdate'] ?? 0) + self::TIMESTAMP_TOLERANCE) {
             // There's a design flaw in FAL, moving a file should not reindex it
             // because it will effectively lead to overriding any user-defined
             // value by metadata extracted by any extractor again.
             // We will do our small job to refuse to extract metadata if metadata
-            // modification timestamp is different from creation timestamp
+            // modification timestamp is later than creation timestamp. A small
+            // tolerance is needed because both timestamps may differ by a second
+            // right after the upload of a file.
             // See: https://forge.typo3.org/issues/91168
-            return false;
+            //
+            // This does not apply when the content of the file is being replaced, since
+            // metadata of the previous file would then be stale (unless disabled by setting)
+            $isReplacing = (bool)($this->settings['reextract_on_replace'] ?? true)
+                && FileReplacementRegistry::isReplacing($file);
+            if (!$isReplacing) {
+                return false;
+            }
         }
 
         return $this->_canProcess($file);
@@ -195,16 +198,16 @@ abstract class AbstractExtractionService implements ExtractorInterface
      * @param File $file
      * @return bool
      */
-    protected abstract function _canProcess(File $file): bool;
+    abstract protected function _canProcess(File $file): bool;
 
     /**
      * Returns the potential mapping files.
      *
      * @param File $file
-     * @param array $types
+     * @param array|null $types
      * @return array
      */
-    public function getPotentialMappingFiles(File $file, array &$types = null)
+    public function getPotentialMappingFiles(File $file, ?array &$types = null)
     {
         $potentialFiles = [];
         $types = $this->extensionToServiceTypes($file->getExtension());
@@ -312,10 +315,10 @@ abstract class AbstractExtractionService implements ExtractorInterface
      * Remaps $data coming from a service to a FAL-compliant array.
      *
      * @param array $data
-     * @param array $mapping
+     * @param array|null $mapping
      * @return array
      */
-    protected function remapServiceOutput(array $data, array $mapping = null)
+    protected function remapServiceOutput(array $data, ?array $mapping = null)
     {
         $output = [];
 
@@ -323,7 +326,7 @@ abstract class AbstractExtractionService implements ExtractorInterface
             // Make sure unprocessed arrays will never have a risk to find their way to the database
             foreach ($data as $key => $value) {
                 if (!is_array($value)) {
-                    $output[$key] = $value;
+                    $output[$key] = is_string($value) ? $this->removeControlCharacters($value) : $value;
                 }
             }
             return $output;
@@ -340,7 +343,7 @@ abstract class AbstractExtractionService implements ExtractorInterface
 
             $value = null;
             foreach ($alternativeKeys as $dataKey) {
-                if (strpos($dataKey, '->') !== false) {
+                if (str_contains($dataKey, '->')) {
                     [$compoundKey, $processor] = explode('->', $dataKey);
                 } else {
                     $compoundKey = $dataKey;
@@ -380,6 +383,7 @@ abstract class AbstractExtractionService implements ExtractorInterface
                             $value = call_user_func_array($processor, $parameters);
                         } catch (\Exception $exception) {
                             $value = $parameters[0];
+                        } catch (\TypeError $exception) {
                         }
                     }
                 }
@@ -397,7 +401,10 @@ abstract class AbstractExtractionService implements ExtractorInterface
         foreach ($output as $key => $value) {
             // Known cases: "keywords", "alternative", "SupplementalCategories"
             if (is_array($value)) {
-                $output[$key] = implode(', ', $value);
+                $output[$key] = implode(', ', array_unique($value));
+            }
+            if (is_string($output[$key])) {
+                $output[$key] = $this->removeControlCharacters($output[$key]);
             }
         }
 
@@ -415,34 +422,33 @@ abstract class AbstractExtractionService implements ExtractorInterface
     }
 
     /**
+     * Removes ASCII control characters (e.g., BEL, VT, NAK, DC3, DEL) which may
+     * break further processing such as indexing with Solr. Tab, line feed and
+     * carriage return are preserved.
+     *
+     * @param string $value
+     * @return string
+     */
+    protected function removeControlCharacters(string $value): string
+    {
+        return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value) ?? $value;
+    }
+
+    /**
      * @param array $output
      */
     protected function enforceStringLengths(array &$output): void
     {
-        $typo3Branch = class_exists(\TYPO3\CMS\Core\Information\Typo3Version::class)
-            ? (new \TYPO3\CMS\Core\Information\Typo3Version())->getBranch()
-            : TYPO3_branch;
-        if (version_compare($typo3Branch, '12.4', '>=')) {
-            $databaseFields = GeneralUtility::makeInstance(ConnectionPool::class)
-                ->getConnectionForTable('sys_file_metadata')
-                ->createSchemaManager()
-                ->listTableColumns('sys_file_metadata');
-        } else {
-            $databaseFields = GeneralUtility::makeInstance(ConnectionPool::class)
-                ->getConnectionForTable('sys_file_metadata')
-                ->getSchemaManager()
-                ->listTableColumns('sys_file_metadata');
-        }
+        $databaseFields = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getConnectionForTable('sys_file_metadata')
+            ->createSchemaManager()
+            ->listTableColumns('sys_file_metadata');
         foreach ($output as $key => $value) {
             if (isset($databaseFields[$key])) {
                 $type = $databaseFields[$key]->getType();
-                if (version_compare($typo3Branch, '12.4', '>=')) {
-                    $typeName = $type->getTypeRegistry()->lookupName($type);
-                } else {
-                    $typeName = $type->getName();
-                }
+                $typeName = $type->getTypeRegistry()->lookupName($type);
                 $length = $databaseFields[$key]->getLength();
-                if ($type === 'string' && strlen($value) > $length) {
+                if ($typeName === 'string' && strlen($value) > $length) {
                     // We need to truncate the extracted value for the database
                     $output[$key] = substr($value, 0, $length);
                 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -14,12 +15,11 @@
 
 namespace Causal\Extractor\Em;
 
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use Causal\Extractor\Service;
 use Causal\Extractor\Utility\SimpleString;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
-use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -93,14 +93,7 @@ class AjaxController
 
                 // Populate the possible mapping configuration file names
                 $mappingFileNames = $extractionService->getPotentialMappingFiles($file);
-                $typo3Branch = class_exists(\TYPO3\CMS\Core\Information\Typo3Version::class)
-                    ? (new \TYPO3\CMS\Core\Information\Typo3Version())->getBranch()
-                    : TYPO3_branch;
-                if (version_compare($typo3Branch, '9.0', '<')) {
-                    $settings = unserialize($GLOBALS['TYPO3_CONF_VARS']['EXT']['extConf']['extractor'] ?? '') ?? [];
-                } else {
-                    $settings = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('extractor') ?? [];
-                }
+                $settings = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('extractor') ?? [];
                 if (isset($settings['mapping_base_directory'])) {
                     $pathConfiguration = is_dir($this->settings['mapping_base_directory'])
                         ? $this->settings['mapping_base_directory']
@@ -227,7 +220,7 @@ class AjaxController
             ];
             $storageConfiguration = [
                 'basePath' => GeneralUtility::getFileAbsFileName($extensionPrefix),
-                'pathType' => 'absolute'
+                'pathType' => 'absolute',
             ];
 
             $virtualStorage = $resourceFactory->createStorageObject($recordData, $storageConfiguration);
@@ -265,10 +258,10 @@ class AjaxController
      *
      * @param array $metadata
      * @param int $indent
-     * @param null|string $parent
+     * @param string|null $parent
      * @return mixed
      */
-    protected function htmlizeMetadata(array $metadata, int $indent = 0, $parent = null)
+    protected function htmlizeMetadata(array $metadata, int $indent = 0, ?string $parent = null)
     {
         $html = [];
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -27,7 +28,7 @@ class Array_
      *
      * @param array $pieces
      * @param string $glue
-     * @return string
+     * @return string|null
      */
     public static function concatenate($pieces, string $glue): ?string
     {

@@ -1,0 +1,19 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Causal\Extractor\:
+    resource: '../Classes/*'
+
+  Causal\Extractor\EventListener\FileReplacementListener:
+    tags:
+      - name: event.listener
+        identifier: 'extractor/before-file-replaced'
+        method: 'beforeFileReplaced'
+        event: TYPO3\CMS\Core\Resource\Event\BeforeFileReplacedEvent
+      - name: event.listener
+        identifier: 'extractor/after-file-replaced'
+        method: 'afterFileReplaced'
+        event: TYPO3\CMS\Core\Resource\Event\AfterFileReplacedEvent

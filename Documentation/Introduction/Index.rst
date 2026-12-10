@@ -22,6 +22,9 @@ potentially thousand different file types (such as MS Word/Powerpoint/Excel
 documents, PDF and images) and bring them automatically and natively to TYPO3
 when uploading assets.
 
+It also reads Content Credentials (C2PA), e.g., to detect AI-generated images,
+with ExifTool or, without any external tool, from JPEG, PNG and WebP images.
+
 It works with built-in PHP functions but takes advantage of Apache Tika and
 other external tools for enhanced metadata extraction.
 

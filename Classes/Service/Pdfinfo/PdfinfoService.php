@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -31,7 +32,7 @@ class PdfinfoService extends AbstractService
      * PdfinfoService constructor.
      * @param EventDispatcherInterface|null $eventDispatcher
      */
-    public function __construct(EventDispatcherInterface $eventDispatcher = null)
+    public function __construct(?EventDispatcherInterface $eventDispatcher = null)
     {
         parent::__construct($eventDispatcher);
 
@@ -76,8 +77,8 @@ class PdfinfoService extends AbstractService
         );
 
         $metadata = [];
-        foreach ($shellOutput as $line) {
-            list($key, $value) = GeneralUtility::trimExplode(':', $line, false, 2);
+        foreach (array_filter($shellOutput) as $line) {
+            [$key, $value] = GeneralUtility::trimExplode(':', $line, false, 2);
             $metadata[$key] = $value;
         }
 

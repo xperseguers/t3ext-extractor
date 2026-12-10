@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -14,6 +15,7 @@
 
 namespace Causal\Extractor\Service\Extraction;
 
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -26,7 +28,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 class PdfinfoMetadataExtraction extends AbstractExtractionService
 {
     /**
-     * @var integer
+     * @var int
      */
     protected $priority = 70;
 
@@ -34,15 +36,6 @@ class PdfinfoMetadataExtraction extends AbstractExtractionService
      * @var string
      */
     protected $serviceName = 'Pdfinfo';
-
-    /**
-     * Only "application/pdf" is supported.
-     *
-     * @var array
-     */
-    protected $supportedFileTypes = [
-        \TYPO3\CMS\Core\Resource\AbstractFile::FILETYPE_APPLICATION,
-    ];
 
     /**
      * PdfinfoMetadataExtraction constructor.
@@ -54,19 +47,28 @@ class PdfinfoMetadataExtraction extends AbstractExtractionService
         if (($pdfinfoService = $this->getPdfinfoService()) !== null) {
             $this->supportedFileExtensions = $pdfinfoService->getSupportedFileExtensions();
         }
+
+        $typo3Version = (new Typo3Version())->getMajorVersion();
+
+        // Only "application/pdf" is supported.
+        $this->supportedFileTypes = [
+            $typo3Version >= 13
+                ? \TYPO3\CMS\Core\Resource\FileType::APPLICATION->value
+                : \TYPO3\CMS\Core\Resource\File::FILETYPE_APPLICATION,
+        ];
     }
 
     /**
      * Checks if the given file can be processed by this extractor.
      *
      * @param File $file
-     * @return boolean
+     * @return bool
      */
     protected function _canProcess(File $file): bool
     {
         $pdfinfoService = $this->getPdfinfoService();
         $fileExtension = strtolower($file->getProperty('extension'));
-        return ($pdfinfoService !== null && in_array($fileExtension, $this->supportedFileExtensions));
+        return $pdfinfoService !== null && in_array($fileExtension, $this->supportedFileExtensions);
     }
 
     /**

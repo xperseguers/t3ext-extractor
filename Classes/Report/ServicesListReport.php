@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -29,34 +30,35 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 class ServicesListReport implements \TYPO3\CMS\Reports\ReportInterface
 {
     /**
-     * Back-reference to the calling reports module
-     *
-     * @var \TYPO3\CMS\Reports\Controller\ReportController
-     */
-    protected $reportsModule;
-
-    /**
-     * Constructor for class \Causal\Extractor\Report\ServicesListReport
-     *
-     * @param \TYPO3\CMS\Reports\Controller\ReportController $reportsModule Back-reference to the calling reports module
-     */
-    public function __construct(\TYPO3\CMS\Reports\Controller\ReportController $reportsModule)
-    {
-        $this->reportsModule = $reportsModule;
-        $this->getLanguageService()->includeLLFile('EXT:extractor/Resources/Private/Language/locallang_reports.xlf');
-    }
-
-    /**
      * This method renders the report
      *
      * @return string The status report as HTML
      */
-    public function getReport()
+    public function getReport(): string
     {
-        $content = '';
-        $content .= $this->renderHelp();
+        $content = $this->renderHelp();
         $content .= $this->renderExtractorsList();
         return $content;
+    }
+
+    public function getIdentifier(): string
+    {
+        return 'extractor';
+    }
+
+    public function getTitle(): string
+    {
+        return $this->translate('report_title');
+    }
+
+    public function getDescription(): string
+    {
+        return $this->translate('report_description');
+    }
+
+    public function getIconIdentifier(): string
+    {
+        return 'actions-document-info';
     }
 
     /**
@@ -64,9 +66,9 @@ class ServicesListReport implements \TYPO3\CMS\Reports\ReportInterface
      *
      * @return string The help content for this module.
      */
-    protected function renderHelp()
+    protected function renderHelp(): string
     {
-        $help = '<p class="help">' . $this->getLanguageService()->getLL('report_explanation', true) . '</p>';
+        $help = '<p class="help">' . htmlspecialchars($this->translate('report_explanation')) . '</p>';
         return $help;
     }
 
@@ -75,21 +77,20 @@ class ServicesListReport implements \TYPO3\CMS\Reports\ReportInterface
      *
      * @return string HTML to display
      */
-    protected function renderExtractorsList()
+    protected function renderExtractorsList(): string
     {
-        $language = $this->getLanguageService();
-        $header = '<h4>' . $language->getLL('extractors') . '</h4>';
+        $header = '<h4>' . htmlspecialchars($this->translate('extractors')) . '</h4>';
         $tableClass = 'table table-striped table-hover';
 
         $extractorsList = '
 		<table cellspacing="1" cellpadding="2" border="0" class="' . $tableClass . '">
 		    <thead>
                 <tr class="t3-row-header">
-                    <td style="width: 35%">' . $language->getLL('class', true) . '</td>
-                    <td>' . $language->getLL('driver_restrictions', true) . '</td>
-                    <td>' . $language->getLL('priority', true) . '</td>
-                    <td>' . $language->getLL('execution_priority', true) . '</td>
-                    <td style="width: 35%">' . $language->getLL('file_types', true) . '</td>
+                    <td style="width: 35%">' . htmlspecialchars($this->translate('class')) . '</td>
+                    <td>' . htmlspecialchars($this->translate('driver_restrictions')) . '</td>
+                    <td>' . htmlspecialchars($this->translate('priority')) . '</td>
+                    <td>' . htmlspecialchars($this->translate('execution_priority')) . '</td>
+                    <td style="width: 35%">' . htmlspecialchars($this->translate('file_types')) . '</td>
                 </tr>
             </thead>
             <tbody>';
@@ -113,10 +114,10 @@ class ServicesListReport implements \TYPO3\CMS\Reports\ReportInterface
      * @param ExtractorInterface $extractor
      * @return string
      */
-    protected function renderExtractorRow(ExtractorInterface $extractor)
+    protected function renderExtractorRow(ExtractorInterface $extractor): string
     {
         $class = get_class($extractor);
-        if (strpos($class, '\\') !== false) {
+        if (str_contains($class, '\\')) {
             $parts = explode('\\', $class);
             $extensionName = $parts[1] !== 'CMS'
                 ? GeneralUtility::camelCaseToLowerCaseUnderscored($parts[1])
@@ -156,7 +157,7 @@ class ServicesListReport implements \TYPO3\CMS\Reports\ReportInterface
      * @param array $fileTypes
      * @return string HTML snippet
      */
-    protected function groupFileTypes(array $fileTypes)
+    protected function groupFileTypes(array $fileTypes): string
     {
         if ($fileTypes[0] === '*') {
             return '*';
@@ -179,10 +180,15 @@ class ServicesListReport implements \TYPO3\CMS\Reports\ReportInterface
         return $groupedFileTypes;
     }
 
+    protected function translate(string $key): string
+    {
+        return $this->getLanguageService()->sL('LLL:EXT:extractor/Resources/Private/Language/locallang_reports.xlf:' . $key);
+    }
+
     /**
      * Returns the language service instance.
      *
-     * @return \TYPO3\CMS\Lang\LanguageService
+     * @return \TYPO3\CMS\Core\Localization\LanguageService
      */
     protected function getLanguageService()
     {

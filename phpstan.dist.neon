@@ -1,0 +1,39 @@
+includes:
+    # Baseline of pre-existing errors: new code must be clean, the backlog
+    # can be burned down over time. Regenerate with:
+    #   composer stan -- --generate-baseline phpstan-baseline.neon
+    - phpstan-baseline.neon
+
+parameters:
+    phpVersion: 80100
+    level: 5
+    bootstrapFiles:
+        - Build/phpstan-bootstrap.php
+    paths:
+        - Classes/
+    treatPhpDocTypesAsCertain: false
+    # Some baseline entries only exist for a given TYPO3 version of the CI matrix
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # The extension supports TYPO3 v12, v13 and v14 from a single code base, but
+        # PHPStan only sees the version Composer resolved. Compatibility code for the
+        # other versions is therefore ignored in every environment (reportUnmatched: false)
+        # so that the results, and the baseline, stay identical across the CI matrix.
+        -
+            identifier: class.notFound
+            message: '#TYPO3\\CMS\\(Lang\\LanguageService|Fluid\\View\\StandaloneView|Frontend\\Controller\\TypoScriptFrontendController)#'
+            reportUnmatched: false
+        # Removed in TYPO3 v14
+        -
+            identifier: method.notFound
+            message: '#TYPO3\\CMS\\Core\\Resource\\ResourceFactory::(getStorageObject|getDefaultStorage)\(\)#'
+            reportUnmatched: false
+        -
+            identifier: classConstant.notFound
+            message: '#TYPO3\\CMS\\Core\\Resource\\File::FILETYPE_APPLICATION#'
+            reportUnmatched: false
+        # Introduced in TYPO3 v13
+        -
+            identifier: class.notFound
+            message: '#TYPO3\\CMS\\Core\\Resource\\FileType#'
+            reportUnmatched: false

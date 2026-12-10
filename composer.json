@@ -1,7 +1,7 @@
 {
   "name": "causal/extractor",
   "type": "typo3-cms-extension",
-  "description": "This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from potentially thousand different file types (such as MS Word/Powerpoint/Excel documents, PDF and images) and bring them automatically and natively to TYPO3 when uploading assets. Works with built-in PHP functions but takes advantage of Apache Tika and other external tools for enhanced metadata extraction.",
+  "description": "Metadata and content analysis service - This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from potentially thousand different file types (such as MS Word/Powerpoint/Excel documents, PDF and images) and bring them automatically and natively to TYPO3 when uploading assets. Also reads Content Credentials (C2PA), e.g., to detect AI-generated images. Works with built-in PHP functions but takes advantage of Apache Tika and other external tools for enhanced metadata extraction.",
   "keywords": [
     "TYPO3 CMS",
     "Metadata",
@@ -28,25 +28,49 @@
   ],
   "license": "GPL-2.0-or-later",
   "require": {
-    "php": ">= 7.2.0, <= 8.3.99",
+    "php": ">= 8.1.0, <= 8.5.99",
     "ext-dom": "*",
     "ext-exif": "*",
     "ext-json": "*",
     "ext-zip": "*",
-    "typo3/cms-core": "^8.7 || ^9.5 || ^10 || ^11 || ^12 || ^13",
-    "typo3/cms-filemetadata": "^8.7 || ^9.5 || ^10 || ^11 || ^12 || ^13",
-    "james-heinrich/getid3": "^1.9"
+    "typo3/cms-core": "^12 || ^13 || ^14",
+    "typo3/cms-filemetadata": "^12 || ^13 || ^14",
+    "james-heinrich/getid3": "^1.9.29"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "~3.95.10",
+    "phpstan/phpstan": "2.1.51",
+    "phpunit/phpunit": "^10.5 || ^11.2.5 || ^12.5",
+    "typo3/cms-reports": "^12 || ^13 || ^14",
+    "typo3/testing-framework": "^8.3 || ^9.2"
   },
   "autoload": {
     "psr-4": {
       "Causal\\Extractor\\": "Classes/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "Causal\\Extractor\\Tests\\": "Tests/"
+    }
+  },
   "scripts": {
+    "cs": [
+      "php-cs-fixer fix -v --dry-run --config .php-cs-fixer.php"
+    ],
+    "csfix": [
+      "php-cs-fixer fix -v --config .php-cs-fixer.php"
+    ],
+    "test": [
+      "./vendor/bin/phpunit -c Tests/phpunit.xml.dist"
+    ],
+    "stan": [
+      "./vendor/bin/phpstan analyse --memory-limit=1G"
+    ],
     "extension-create-libs": [
       "mkdir -p Libraries/temp",
       "[ -f $HOME/.composer/vendor/bin/phar-composer ] || composer global require clue/phar-composer",
-      "if [ ! -f Libraries/getid3.phar ]; then cd Libraries/temp && composer require james-heinrich/getid3=^1.9.19 && composer config classmap-authoritative true && composer config prepend-autoloader false && composer dump-autoload; fi",
+      "if [ ! -f Libraries/getid3.phar ]; then cd Libraries/temp && composer require james-heinrich/getid3=^1.9.29 && composer config classmap-authoritative true && composer config prepend-autoloader false && composer dump-autoload; fi",
       "[ -f Libraries/getid3.phar ] || $HOME/.composer/vendor/bin/phar-composer build Libraries/temp/ Libraries/getid3.phar",
       "chmod -x Libraries/*.phar",
       "rm -rf Libraries/temp"
@@ -66,11 +90,22 @@
   },
   "extra": {
     "branch-alias": {
-      "dev-master": "2.5.x-dev"
+      "dev-master": "2.7.x-dev"
     },
     "typo3/cms": {
       "extension-key": "extractor",
+      "version": "2.7.0-dev",
+      "Package": {
+        "providesPackages": {}
+      },
       "cms-package-dir": "{$vendor-dir}/typo3/cms"
     }
+  },
+  "config": {
+    "allow-plugins": {
+      "typo3/cms-composer-installers": true,
+      "typo3/class-alias-loader": true
+    },
+    "sort-packages": true
   }
 }

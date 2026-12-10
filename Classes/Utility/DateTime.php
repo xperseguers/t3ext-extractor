@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -25,17 +26,22 @@ class DateTime
     /**
      * Converts a date/time into its Unix timestamp.
      *
-     * @param string|null $str
+     * @param string|array|null $str
      * @return int|null
      */
-    public static function timestamp(?string $str = null): ?int
+    public static function timestamp($str = null): ?int
     {
-        if ($str === null) {
+        if (is_array($str)) {
+            // This happens when extracting EXIF data of ancient images where
+            // the date/time is stored separated with a comma
+            $str = implode(' ', $str);
+        }
+        if (!is_string($str)) {
             return null;
         }
         if (preg_match('/^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$/', $str)) {
             // PHP built-in format when reading EXIF
-            list($date, $time) = explode(' ', $str, 2);
+            [$date, $time] = explode(' ', $str, 2);
             $str = str_replace(':', '/', $date) . ' ' . $time;
         } elseif (preg_match('/D:(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/', $str, $matches)) {
             // Native PDF format

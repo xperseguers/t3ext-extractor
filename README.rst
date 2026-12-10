@@ -1,10 +1,27 @@
 Metadata and content analysis service
 =====================================
 
+.. image:: https://github.com/xperseguers/t3ext-extractor/actions/workflows/ci.yml/badge.svg?branch=master
+   :target: https://github.com/xperseguers/t3ext-extractor/actions/workflows/ci.yml
+   :alt: CI
+
+.. image:: https://poser.pugx.org/causal/extractor/v/stable
+   :target: https://extensions.typo3.org/extension/extractor/
+   :alt: Latest Stable Version
+
+.. image:: https://img.shields.io/github/license/xperseguers/t3ext-extractor.svg?style=flat-square&label=License
+   :target: https://github.com/xperseguers/t3ext-extractor/blob/master/License.txt
+   :alt: License
+
+.. image:: https://poser.pugx.org/causal/extractor/d/total
+   :target: https://packagist.org/packages/causal/extractor
+   :alt: Total Downloads
+
 This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from
 potentially thousand different file types (such as MS Word/Powerpoint/Excel
 documents, PDF and images) and bring them automatically and natively to TYPO3
-when uploading assets. Works with built-in PHP functions but takes advantage of
+when uploading assets. Also reads Content Credentials (C2PA), e.g., to detect
+AI-generated images. Works with built-in PHP functions but takes advantage of
 Apache Tika and other external tools for enhanced metadata extraction.
 
 .. image:: Documentation/Images/metadata.png
@@ -26,4 +43,4 @@ For PDF, external tool
 
 
 Read more in the
-`manual <https://docs.typo3.org/p/causal/extractor/master/en-us/>`__.
+`manual <https://docs.typo3.org/p/causal/extractor/main/en-us/>`__.

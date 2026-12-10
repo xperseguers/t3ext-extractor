@@ -28,7 +28,10 @@
                 <source>Native PHP: If ticked, native PHP code and libraries will be used to detect and extract metadata from your assets.</source>
             </trans-unit>
             <trans-unit id="settings.enable_api">
-                <source>API: If ticked, API code will be used to fetch metadata for your assets. Remember to fill out Online media tokens.</source>
+                <source>Online media API: If ticked, metadata of YouTube and Vimeo online media are fetched from their API. Requires an API key to be set in the "Online Media" tab.</source>
+            </trans-unit>
+            <trans-unit id="settings.reextract_on_replace">
+                <source>Re-extract on replace: If ticked, metadata are extracted again when the content of a file is replaced (Filelist module, upload with "Replace"), overriding existing values, including those manually edited. If unticked, metadata are never extracted again for a file whose metadata have already been modified.</source>
             </trans-unit>
             <trans-unit id="settings.mapping_base_directory">
                 <source>Base directory for mapping: The metadata extraction requires mapping configuration files. By default these are provided in the Configuration/Services directory. If you wish to use a different mapping configuration, you can provide a different mapping configuration base directory.</source>
@@ -111,7 +114,7 @@
                 <source>copy JSON to clipboard</source>
             </trans-unit>
             <trans-unit id="settings.online_youtube_api_key">
-                <source>Api key from Youtube : https://developers.google.com/youtube/v3/docs/</source>
+                <source>API key for YouTube Data API v3: https://developers.google.com/youtube/v3/getting-started</source>
             </trans-unit>
             <trans-unit id="settings.online_youtube_api_base">
                 <source>Baseurl for Youtube Api calls</source>
@@ -120,7 +123,7 @@
                 <source>Url for Youtube thumbnail provider</source>
             </trans-unit>
             <trans-unit id="settings.online_vimeo_api_key">
-                <source>Api key from Vimeo : https://developers.google.com/youtube/v3/docs/</source>
+                <source>API key (access token) for Vimeo: https://developer.vimeo.com/api/authentication</source>
             </trans-unit>
             <trans-unit id="settings.online_vimeo_api_base">
                 <source>Baseurl for Vimeo Api calls</source>

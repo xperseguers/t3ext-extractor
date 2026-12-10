@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -18,8 +19,6 @@ use Causal\Extractor\Service\AbstractService;
 use Causal\Extractor\Utility\MimeType;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Core\Resource\File;
-use TYPO3\CMS\Core\Utility\CommandUtility;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * A Tika service implementation using the tika-server-x.x.jar.
@@ -33,7 +32,7 @@ class ServerService extends AbstractService implements TikaServiceInterface
      * ServerService constructor.
      * @param EventDispatcherInterface|null $eventDispatcher
      */
-    public function __construct(EventDispatcherInterface $eventDispatcher = null)
+    public function __construct(?EventDispatcherInterface $eventDispatcher = null)
     {
         parent::__construct($eventDispatcher);
 
@@ -120,7 +119,7 @@ class ServerService extends AbstractService implements TikaServiceInterface
     public function extractMetadataFromLocalFile($fileName)
     {
         $content = $this->send('PUT', '/meta', 'application/json', $fileName);
-        $metadata = json_decode($content, true);
+        $metadata = empty($content) ? [] : json_decode($content, true);
 
         return $metadata ?? [];
     }
@@ -210,7 +209,7 @@ class ServerService extends AbstractService implements TikaServiceInterface
         // Close the connection
         fclose($fh);
 
-        list($header, $payload) = explode(CRLF . CRLF, $buffer);
+        [$header, $payload] = explode(CRLF . CRLF, $buffer);
 
         return $payload;
     }

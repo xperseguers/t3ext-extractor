@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -15,13 +16,10 @@
 namespace Causal\Extractor\Service;
 
 use Causal\Extractor\Resource\Event\AfterMetadataExtractedEvent;
-use Causal\Extractor\Service\ServiceInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
-use TYPO3\CMS\Core\Resource\Event\AfterFileAddedEvent;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\CommandUtility;
 use TYPO3\CMS\Core\Utility\PathUtility;
 use TYPO3\CMS\Extbase\SignalSlot\Dispatcher;
 
@@ -48,20 +46,10 @@ abstract class AbstractService implements ServiceInterface
      *
      * @param EventDispatcherInterface|null $eventDispatcher
      */
-    public function __construct(EventDispatcherInterface $eventDispatcher = null)
+    public function __construct(?EventDispatcherInterface $eventDispatcher = null)
     {
-        $typo3Branch = class_exists(\TYPO3\CMS\Core\Information\Typo3Version::class)
-            ? (new \TYPO3\CMS\Core\Information\Typo3Version())->getBranch()
-            : TYPO3_branch;
-        if (version_compare($typo3Branch, '9.0', '<')) {
-            $this->settings = unserialize($GLOBALS['TYPO3_CONF_VARS']['EXT']['extConf']['extractor'] ?? '') ?? [];
-        } else {
-            $this->settings = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('extractor') ?? [];
-        }
-
-        if (version_compare($typo3Branch, '10.2', '>=')) {
-            $this->eventDispatcher = $eventDispatcher ?? GeneralUtility::getContainer()->get(EventDispatcherInterface::class);
-        }
+        $this->settings = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('extractor') ?? [];
+        $this->eventDispatcher = $eventDispatcher ?? GeneralUtility::getContainer()->get(EventDispatcherInterface::class);
     }
 
     /**
@@ -94,7 +82,7 @@ abstract class AbstractService implements ServiceInterface
                 'postMetaDataExtraction',
                 [
                     $file,
-                    &$metadata
+                    &$metadata,
                 ]
             );
         }
@@ -111,7 +99,6 @@ abstract class AbstractService implements ServiceInterface
      *
      * @param string $localTempFilePath Path to the local file copy
      * @param \TYPO3\CMS\Core\Resource\File $sourceFile Original file
-     * @return void
      */
     protected function cleanupTempFile($localTempFilePath, File $sourceFile)
     {

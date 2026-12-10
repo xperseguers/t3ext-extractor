@@ -1,4 +1,5 @@
 <?php
+
 /*
  * This file is part of the TYPO3 CMS project.
  *
@@ -15,6 +16,7 @@
 namespace Causal\Extractor\Service\Php;
 
 use Causal\Extractor\Service\AbstractService;
+use Causal\Extractor\Utility\C2paReader;
 use Causal\Extractor\Utility\ColorSpace;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -121,7 +123,7 @@ class PhpService extends AbstractService
             }
 
             static::getLogger()->debug('Metadata extracted', $metadata);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             static::getLogger()->error('Error while extracting metadata from file', ['exception' => $e]);
             $metadata = [];
         }
@@ -141,17 +143,20 @@ class PhpService extends AbstractService
 
         $metadata = [];
 
-        $zip = zip_open($fileName);
-        if (is_resource($zip)) {
-            while (($zipEntry = zip_read($zip)) !== false) {
-                $entryName = zip_entry_name($zipEntry);
-                if ($entryName === 'docProps/core.xml' || $entryName === 'docProps/app.xml') {
-                    $contents = zip_entry_read($zipEntry, zip_entry_filesize($zipEntry));
+        $zip = new \ZipArchive();
+        if ($zip->open($fileName) === true) {
+            foreach (['docProps/core.xml', 'docProps/app.xml'] as $entryName) {
+                $contents = $zip->getFromName($entryName);
+                if ($contents !== false) {
                     $data = GeneralUtility::xml2array($contents);
-                    $metadata = array_merge_recursive($metadata, $data);
+                    if (is_array($data)) {
+                        $metadata = array_merge_recursive($metadata, $data);
+                    } else {
+                        static::getLogger()->warning(sprintf('Could not parse XML from %s in %s: %s', $entryName, $fileName, $data));
+                    }
                 }
             }
-            zip_close($zip);
+            $zip->close();
         }
 
         return $metadata;
@@ -204,13 +209,13 @@ class PhpService extends AbstractService
                 $metaLen = (int)$matches[0][1];
                 if ($metaLen > 0) {
                     // skip $startSequence and stream "XML/Type/Metadata>>stream\r\n"
-                    $metaDataStartOffset = $nextStartPosition + 26;
+                    $metaDataStartOffset = $nextStartPosition + 27;
                     if ($buffer[$metaDataStartOffset] === "\r" && $buffer[$metaDataStartOffset + 1] === "\n") {
                         $metaDataStartOffset++;
                     }
                     $metaDataLength[] = [
                         'offset' => $metaDataStartOffset,
-                        'length' => $metaLen
+                        'length' => $metaLen,
                     ];
                     // jump over the meta data section and start looking for another metadata section
                     $nextPossibleStartPosition = $metaDataStartOffset + $metaLen;
@@ -266,7 +271,7 @@ class PhpService extends AbstractService
     private function parseXMPMetaXML($xmpXMLData)
     {
         // we don't support AES encrypted METADATA currently
-        if (strpos($xmpXMLData, '<?xpacket') === false) {
+        if (!str_contains($xmpXMLData, '<?xpacket')) {
             return [];
         }
 
@@ -277,7 +282,8 @@ class PhpService extends AbstractService
         $dom->preserveWhiteSpace = false;
         $dom->substituteEntities = false;
 
-        if ('x:xmpmeta' !== $dom->documentElement->nodeName) {
+        if ($dom->documentElement === null
+            || $dom->documentElement->nodeName !== 'x:xmpmeta') {
             return $xmpMetadata;
         }
 
@@ -296,7 +302,7 @@ class PhpService extends AbstractService
             'dc:creator_rdf:Seq_rdf:li' => 'xmp:creator',
             'dc:title_rdf:Alt_rdf:li' => 'xmp:title',
             'dc:description_rdf:Alt_rdf:li' => 'xmp:description',
-            'dc:rights_rdf:Alt_rdf:li' => 'xmp:right',
+            'dc:rights_rdf:Alt_rdf:li' => 'xmp:rights',
             'dc:subject_rdf:Bag_rdf:li' => 'xmp:subject',
             'pdf:Keywords' => 'xmp:Keywords',
             'pdf:Producer' => 'xmp:Producer',
@@ -346,8 +352,12 @@ class PhpService extends AbstractService
         foreach ($matches as $match) {
             if (!empty($match[1]) && !empty($match[2])) {
                 $key = $match[1];
-                $value = $this->decodeStringType($match[2]);
-                $nativeData[trim($key)] = trim($value);
+                $value = trim($this->decodeStringType($match[2]));
+                if (!mb_check_encoding($value, 'UTF-8')) {
+                    // Not text (e.g., encrypted string): storing it would corrupt the database
+                    continue;
+                }
+                $nativeData[trim($key)] = $value;
             }
         }
 
@@ -414,6 +424,7 @@ class PhpService extends AbstractService
             // length is dynamic but 50 should be a good catch all
             $staticOffsetRollback = 50;
             $metaDataLength = [];
+            $isEncrypted = false;
 
             // find all XMP data block offsets
             while (!feof($fh)) {
@@ -425,8 +436,12 @@ class PhpService extends AbstractService
                     if (!empty($metaDataChunkLength)) {
                         $metaDataLength[] = [
                             'file_offset' => $currentPointerPosition,
-                            'locations' => $metaDataChunkLength
+                            'locations' => $metaDataChunkLength,
                         ];
+                    }
+
+                    if (!$isEncrypted && preg_match('/\/Encrypt\s*(<<|\d+\s+\d+\s+R)/', $buffer)) {
+                        $isEncrypted = true;
                     }
 
                     $nativeData = $this->extractNativePDFInformation($buffer);
@@ -441,6 +456,11 @@ class PhpService extends AbstractService
                 } else {
                     break;
                 }
+            }
+
+            if ($isEncrypted) {
+                // Strings are encrypted, only the page count is reliable
+                $metadata = array_intersect_key($metadata, ['Pages' => true]);
             }
 
             // load and parse all found XMP Data Blocks
@@ -490,8 +510,7 @@ class PhpService extends AbstractService
         // Try to extract additional metadata
         if (($imageSize = getimagesize($fileName)) !== false) {
             $colorSpace = null;
-            $accurate = false;
-            switch ($imageSize['bits']) {
+            switch ($imageSize['bits'] ?? 0) {
                 case 1:
                     $colorSpace = 'grey';
                     $accurate = true;
@@ -501,13 +520,16 @@ class PhpService extends AbstractService
                     $accurate = false;
                     break;
                 case 8:
-                    if ($imageSize['mime'] === 'image/jpeg' && $imageSize['channels'] == 4) {
+                    if ($imageSize['mime'] === 'image/jpeg' && $imageSize['channels'] === 4) {
                         $colorSpace = 'CMYK';
                         $accurate = true;
                     } else {
                         $colorSpace = 'RGB';
                         $accurate = false;  // Could be 'YUV'
                     }
+                    break;
+                default:
+                    $accurate = false;
                     break;
             }
 
@@ -521,6 +543,9 @@ class PhpService extends AbstractService
                 $metadata['ColorSpace'] = $colorSpace;
             }
         }
+
+        // Content Credentials (C2PA), mimicking the tags reported by ExifTool
+        $metadata = array_merge($metadata, C2paReader::read($fileName));
 
         return $metadata;
     }
@@ -546,6 +571,19 @@ class PhpService extends AbstractService
             $exif = @exif_read_data($fileName);
             if ($exif) {
                 $metadata = $exif;
+
+                // EXIF orientations 5-8 mean the image is displayed rotated by 90°, hence width
+                // and height must be swapped to match what is actually rendered (as TYPO3 core does)
+                $orientation = (int)($metadata['Orientation'] ?? 1);
+                if ($orientation >= 5 && $orientation <= 8
+                    && isset($metadata['COMPUTED']['Width'], $metadata['COMPUTED']['Height'])
+                ) {
+                    [$metadata['COMPUTED']['Width'], $metadata['COMPUTED']['Height']] = [
+                        $metadata['COMPUTED']['Height'],
+                        $metadata['COMPUTED']['Width'],
+                    ];
+                }
+
                 // Fix description coming from EXIF
                 if (isset($metadata['ImageDescription'])) {
                     $metadata['ImageDescription'] = static::safeUtf8Encode($metadata['ImageDescription']);
@@ -565,7 +603,7 @@ class PhpService extends AbstractService
                     $metadata['GPSLongitudeDecimal'] = $decimal;
                 }
                 if (isset($metadata['GPSAltitude'])) {
-                    $rationalParts = explode('/', $metadata['GPSAltitude']);
+                    $rationalParts = explode('/', (string)$metadata['GPSAltitude']);
                     if (!empty($rationalParts[1])) {
                         $metadata['GPSAltitudeDecimal'] = $rationalParts[0] / $rationalParts[1];
                     } else {
@@ -631,7 +669,7 @@ class PhpService extends AbstractService
         } else {
             // Fall back to hack
             $encodedText = utf8_encode($text);
-            if (strpos($encodedText, 'Ã') === false) {
+            if (!str_contains($encodedText, 'Ã')) {
                 $text = $encodedText;
             }
         }
@@ -648,16 +686,15 @@ class PhpService extends AbstractService
     protected static function rationalToDecimal(array $components)
     {
         foreach ($components as $key => $value) {
-            $rationalParts = explode('/', $value);
+            $rationalParts = explode('/', (string)$value);
             if (!empty($rationalParts[1])) {
                 $components[$key] = $rationalParts[0] / $rationalParts[1];
             } else {
                 $components[$key] = 0;
             }
         }
-        list($hours, $minutes, $seconds) = $components;
+        [$hours, $minutes, $seconds] = $components;
 
         return $hours + ($minutes / 60) + ($seconds / 3600);
     }
 }
-
