@@ -46,6 +46,39 @@ class ExtractorsListTest extends AbstractFunctionalTestCase
     }
 
     #[Test]
+    public function disabledExtractorsAreNotListed(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['extractor'] = [
+            'enable_tika' => '0',
+            'enable_tools_exiftool' => '0',
+            'enable_tools_pdfinfo' => '0',
+            'enable_php' => '1',
+            'enable_api' => '0',
+            // Defaults of ext_conf_template.txt
+            'reextract_on_replace' => '1',
+            'tika_mode' => 'jar',
+            'tika_jar_path' => '',
+            'tika_server_host' => '',
+            'tika_server_port' => '9998',
+            'tools_exiftool' => '',
+            'tools_pdfinfo' => '',
+            'youtube_api_key' => '',
+            'youtube_api_base' => 'https://www.googleapis.com/youtube/v3/videos',
+            'vimeo_api_key' => '',
+            'vimeo_api_base' => 'https://api.vimeo.com/videos/',
+            'mapping_base_directory' => 'EXT:extractor/Configuration/Services/',
+            'mapping_configuration' => '',
+        ];
+
+        $classes = array_column($this->get(ExtractorsList::class)->getRows(), 'class');
+
+        self::assertContains('PhpMetadataExtraction', $classes);
+        foreach (['TikaMetadataExtraction', 'TikaLanguageDetector', 'ExifToolMetadataExtraction', 'PdfinfoMetadataExtraction', 'ApiMetadataExtraction'] as $disabled) {
+            self::assertNotContains($disabled, $classes);
+        }
+    }
+
+    #[Test]
     public function reportModuleIsRegisteredOnTypo3v14(): void
     {
         if ((new Typo3Version())->getMajorVersion() < 14) {

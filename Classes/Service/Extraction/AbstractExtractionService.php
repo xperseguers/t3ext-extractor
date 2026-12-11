@@ -206,6 +206,15 @@ abstract class AbstractExtractionService implements ExtractorInterface
     abstract protected function _canProcess(File $file): bool;
 
     /**
+     * Tells whether this extractor is enabled in the extension configuration,
+     * i.e. whether it may actually be called (used by the report).
+     */
+    final public function isActive(): bool
+    {
+        return $this->isEnabled();
+    }
+
+    /**
      * Checks if this extractor is enabled in the extension configuration.
      * Extractors that can be switched off override this method.
      *

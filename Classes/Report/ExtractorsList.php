@@ -38,6 +38,10 @@ class ExtractorsList
     {
         $rows = [];
         foreach ($this->extractorRegistry->getExtractors() as $extractor) {
+            if ($extractor instanceof AbstractExtractionService && !$extractor->isActive()) {
+                // Disabled in the extension configuration: will never be called
+                continue;
+            }
             $rows[] = $this->getRow($extractor);
         }
         return $rows;
