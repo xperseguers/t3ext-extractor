@@ -32,7 +32,7 @@ class ExtractorsList
     ) {}
 
     /**
-     * @return array<int, array{class: string, extension: string, driverRestrictions: string, priority: int, executionPriority: int, fileTypes: array<int, array{category: string, extensions: string[]}>}>
+     * @return array<int, array{class: string, extension: string, driverRestrictions: string, priority: int, executionPriority: int, fileTypes: array<int, array{category: string, extensions: string}>}>
      */
     public function getRows(): array
     {
@@ -80,7 +80,7 @@ class ExtractorsList
      * are sorted by group of document types).
      *
      * @param array $fileTypes
-     * @return array<int, array{category: string, extensions: string[]}> Empty array stands for "any"
+     * @return array<int, array{category: string, extensions: string}> Empty array stands for "any"
      */
     protected function groupFileTypes(array $fileTypes): array
     {
@@ -95,7 +95,7 @@ class ExtractorsList
             sort($extensions);
             $groupedFileTypes[] = [
                 'category' => (string)$category,
-                'extensions' => $extensions,
+                'extensions' => implode(', ', $extensions),
             ];
         }
         return $groupedFileTypes;

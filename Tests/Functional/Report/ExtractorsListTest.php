@@ -38,6 +38,10 @@ class ExtractorsListTest extends AbstractFunctionalTestCase
             self::assertArrayHasKey('extension', $row);
             self::assertIsInt($row['priority']);
             self::assertIsArray($row['fileTypes']);
+            foreach ($row['fileTypes'] as $group) {
+                // Rendered as is by the template (f:format.implode does not exist in Fluid 5)
+                self::assertIsString($group['extensions']);
+            }
         }
     }
 

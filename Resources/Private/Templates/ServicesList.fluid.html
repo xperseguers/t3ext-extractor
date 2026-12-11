@@ -32,7 +32,7 @@
                             <f:if condition="{extractor.fileTypes}">
                                 <f:then>
                                     <f:for each="{extractor.fileTypes}" as="group">
-                                        <strong>{group.category}:</strong> {group.extensions -> f:format.implode(glue: ', ')}<br>
+                                        <strong>{group.category}:</strong> {group.extensions}<br>
                                     </f:for>
                                 </f:then>
                                 <f:else>*</f:else>
