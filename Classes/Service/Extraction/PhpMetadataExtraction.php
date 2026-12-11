@@ -48,6 +48,17 @@ class PhpMetadataExtraction extends AbstractExtractionService
     }
 
     /**
+     * Checks if this extractor is enabled in the extension configuration.
+     *
+     * @return bool
+     */
+    protected function isEnabled(): bool
+    {
+        // Enabled by default (backward compatibility)
+        return (bool)($this->settings['enable_php'] ?? true);
+    }
+
+    /**
      * Checks if the given file can be processed by this extractor.
      *
      * @param File $file

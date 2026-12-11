@@ -45,6 +45,16 @@ class TikaLanguageDetector extends AbstractExtractionService
     protected $tikaAvailable;
 
     /**
+     * Checks if this extractor is enabled in the extension configuration.
+     *
+     * @return bool
+     */
+    protected function isEnabled(): bool
+    {
+        return (bool)($this->settings['enable_tika'] ?? false);
+    }
+
+    /**
      * Checks if the given file can be processed by this extractor.
      *
      * @param File $file

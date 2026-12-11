@@ -153,6 +153,11 @@ abstract class AbstractExtractionService implements ExtractorInterface
      */
     public function canProcess(File $file)
     {
+        // TYPO3 v14 registers every extractor, regardless of the settings
+        if (!$this->isEnabled()) {
+            return false;
+        }
+
         // We never should/need to process files that have
         // been moved to the recycler folder
         try {
@@ -199,6 +204,28 @@ abstract class AbstractExtractionService implements ExtractorInterface
      * @return bool
      */
     abstract protected function _canProcess(File $file): bool;
+
+    /**
+     * Checks if this extractor is enabled in the extension configuration.
+     * Extractors that can be switched off override this method.
+     *
+     * @return bool
+     */
+    protected function isEnabled(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Checks the removed combined option "enable_tools", which still enables
+     * ExifTool and Pdfinfo as long as "enable_tools_exiftool" is not set.
+     *
+     * @return bool
+     */
+    protected function isLegacyToolsOptionEnabled(): bool
+    {
+        return !isset($this->settings['enable_tools_exiftool']) && (bool)($this->settings['enable_tools'] ?? false);
+    }
 
     /**
      * Returns the potential mapping files.
