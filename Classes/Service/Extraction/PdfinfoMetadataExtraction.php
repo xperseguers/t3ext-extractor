@@ -59,6 +59,16 @@ class PdfinfoMetadataExtraction extends AbstractExtractionService
     }
 
     /**
+     * Checks if this extractor is enabled in the extension configuration.
+     *
+     * @return bool
+     */
+    protected function isEnabled(): bool
+    {
+        return $this->isLegacyToolsOptionEnabled() || (bool)($this->settings['enable_tools_pdfinfo'] ?? false);
+    }
+
+    /**
      * Checks if the given file can be processed by this extractor.
      *
      * @param File $file
