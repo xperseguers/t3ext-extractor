@@ -81,8 +81,13 @@
     "extension-release": [
       "@extension-build",
       "rm -rf .github",
+      "rm -rf public",
+      "rm -rf var",
+      "rm -rf vendor",
       "rm -rf Tests/",
-      "rm .gitignore"
+      "rm -f composer.lock",
+      "rm .gitignore",
+      "rm -f .php-cs-fixer.cache.php"
     ],
     "extension-clean": [
       "rm -rf Libraries"
@@ -94,7 +99,7 @@
     },
     "typo3/cms": {
       "extension-key": "extractor",
-      "version": "2.7.0-dev",
+      "version": "2.7.0",
       "Package": {
         "providesPackages": {}
       },
