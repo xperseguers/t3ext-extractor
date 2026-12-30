@@ -75,7 +75,8 @@ class ColorSpace
 
         $allowedColorSpaces = array_map(
             static function ($item) {
-                return $item[1] ?? '';
+                // Associative keys since TYPO3 v12, numeric keys in legacy TCA
+                return (string)($item['value'] ?? $item[1] ?? '');
             },
             $GLOBALS['TCA']['sys_file_metadata']['columns']['color_space']['config']['items']
         );
