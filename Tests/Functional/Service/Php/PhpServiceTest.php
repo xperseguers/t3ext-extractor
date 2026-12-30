@@ -226,6 +226,71 @@ class PhpServiceTest extends AbstractFunctionalTestCase
     }
 
     #[Test]
+    #[DataProvider('xmpStreamDelimiterProvider')]
+    public function extractXmpMetadataFromPdfSupportsStreamDelimiter(string $delimiter): void
+    {
+        $xmp = '<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>' . "\n"
+            . '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+            . '<rdf:Description xmlns:pdf="http://ns.adobe.com/pdf/1.3/" xmlns:xmp="http://ns.adobe.com/xap/1.0/">'
+            . '<pdf:Producer>The Producer</pdf:Producer><xmp:CreatorTool>Word</xmp:CreatorTool>'
+            . '</rdf:Description></rdf:RDF></x:xmpmeta>' . "\n"
+            . '<?xpacket end="w"?>';
+
+        $metadata = $this->extractMetadataFromPdfWithXmp($xmp, $delimiter);
+
+        self::assertSame('The Producer', $metadata['xmp:Producer']);
+        self::assertSame('Word', $metadata['xmp:CreatorTool']);
+    }
+
+    public static function xmpStreamDelimiterProvider(): array
+    {
+        return [
+            'CRLF' => [">>stream\r\n"],
+            'LF' => [">>stream\n"],
+            'CR' => [">>stream\r"],
+            'CRLF before and after' => [">>\r\nstream\r\n"],
+            'LF before and after' => [">>\nstream\n"],
+        ];
+    }
+
+    #[Test]
+    public function extractMetadataFromPdfWithMalformedXmpDoesNotTriggerWarning(): void
+    {
+        $warnings = [];
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+            return true;
+        });
+
+        try {
+            $metadata = $this->extractMetadataFromPdfWithXmp('garbage <?xpacket end="w"?>', ">>stream\n");
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $warnings);
+        self::assertArrayNotHasKey('xmp:Producer', $metadata);
+    }
+
+    private function extractMetadataFromPdfWithXmp(string $xmp, string $delimiter): array
+    {
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'extractor');
+        $fileName = $temporaryFile . '.pdf';
+        file_put_contents(
+            $fileName,
+            "%PDF-1.6\n1 0 obj\n<</Length " . strlen($xmp) . '/Subtype/XML/Type/Metadata' . $delimiter
+            . $xmp . "\nendstream\nendobj\n%%EOF\n"
+        );
+
+        try {
+            return $this->service->extractMetadataFromLocalFile($fileName);
+        } finally {
+            unlink($fileName);
+            unlink($temporaryFile);
+        }
+    }
+
+    #[Test]
     #[DataProvider('imageOrientationProvider')]
     public function extractDimensionsRespectsExifOrientation(string $fileName, int $expectedWidth, int $expectedHeight): void
     {

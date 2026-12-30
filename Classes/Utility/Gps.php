@@ -38,7 +38,7 @@ class Gps
             $str = $reference . ' ' . $str;
         }
 
-        if (preg_match('/^([NSEW]) (\d+)° (\d+.\d+)\'?$/', $str, $matches)) {
+        if (preg_match('/^([NSEW]) (\d+)° (\d+.\d+)\'?$/', $str ?? '', $matches)) {
             $decimal = (int)$matches[2];
             $minutes = floor($matches[3]);
             $seconds = 60 * (float)($matches[3] - $minutes);
@@ -47,7 +47,7 @@ class Gps
 
             $reference = $matches[1];
             $decimal *= $reference === 'N' || $reference === 'E' ? 1 : -1;
-        } elseif (preg_match('/^([NSEW]) (\d+\.\d+)° (\d+\.\d+)\' (\d+\.\d+)"$/', $str, $matches)) {
+        } elseif (preg_match('/^([NSEW]) (\d+\.\d+)° (\d+\.\d+)\' (\d+\.\d+)"$/', $str ?? '', $matches)) {
             $decimal = (float)$matches[2];
             $minutes = (float)$matches[3];
             $seconds = (float)$matches[4];
@@ -56,7 +56,7 @@ class Gps
 
             $reference = $matches[1];
             $decimal *= $reference === 'N' || $reference === 'E' ? 1 : -1;
-        } elseif (preg_match('/^(\d+) deg (\d+)\' (\d+\.\d+)" ([NSEW])$/', $str, $matches)) {
+        } elseif (preg_match('/^(\d+) deg (\d+)\' (\d+\.\d+)" ([NSEW])$/', $str ?? '', $matches)) {
             $decimal = (int)$matches[1];
             $minutes = (int)$matches[2];
             $seconds = (float)$matches[3];

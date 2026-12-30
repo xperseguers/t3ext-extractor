@@ -81,7 +81,7 @@ class ColorSpace
         );
 
         foreach ($allowedColorSpaces as $allowedColorSpace) {
-            if (strtolower(trim($allowedColorSpace)) === strtolower(trim($str))) {
+            if (strtolower(trim($allowedColorSpace)) === strtolower(trim($str ?? ''))) {
                 return $allowedColorSpace;
             }
         }

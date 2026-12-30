@@ -207,12 +207,17 @@ class PhpService extends AbstractService
             preg_match_all('/<<\/Length\ (\d+)\/Subtype\//m', $headerData, $matches, PREG_SET_ORDER, 0);
             if (!empty($matches) && isset($matches[0][1])) {
                 $metaLen = (int)$matches[0][1];
-                if ($metaLen > 0) {
-                    // skip $startSequence and stream "XML/Type/Metadata>>stream\r\n"
-                    $metaDataStartOffset = $nextStartPosition + 27;
-                    if ($buffer[$metaDataStartOffset] === "\r" && $buffer[$metaDataStartOffset + 1] === "\n") {
-                        $metaDataStartOffset++;
-                    }
+                // The "stream" keyword may be followed by either CRLF or LF (and by CR in non-conforming files)
+                $streamMatches = [];
+                $hasStream = preg_match(
+                    '/\G\s*>>\s*stream(?:\r\n|\n|\r)/',
+                    $buffer,
+                    $streamMatches,
+                    0,
+                    $nextStartPosition + strlen($startSequence)
+                );
+                if ($metaLen > 0 && $hasStream === 1) {
+                    $metaDataStartOffset = $nextStartPosition + strlen($startSequence) + strlen($streamMatches[0]);
                     $metaDataLength[] = [
                         'offset' => $metaDataStartOffset,
                         'length' => $metaLen,
@@ -277,7 +282,8 @@ class PhpService extends AbstractService
 
         $xmpMetadata = [];
         $dom = new \DomDocument('1.0', 'UTF-8');
-        $dom->loadXML($xmpXMLData);
+        // Malformed XMP is not under our control and must not trigger PHP warnings
+        $dom->loadXML($xmpXMLData, LIBXML_NOERROR | LIBXML_NOWARNING);
         $dom->encoding = 'UTF-8';
         $dom->preserveWhiteSpace = false;
         $dom->substituteEntities = false;
@@ -421,8 +427,8 @@ class PhpService extends AbstractService
             clearstatcache();
             $chunkSize = 1002400;
             // rollback of the complete "<</Length *****/Subtype/XML/Type/Metadata>>stream "to
-            // length is dynamic but 50 should be a good catch all
-            $staticOffsetRollback = 50;
+            // length is dynamic but 100 should be a good catch all
+            $staticOffsetRollback = 100;
             $metaDataLength = [];
             $isEncrypted = false;
 

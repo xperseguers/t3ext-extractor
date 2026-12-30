@@ -31,7 +31,7 @@ class Duration
      */
     public static function normalize(?string $str = null): ?int
     {
-        if (preg_match('/^(\d+):(\d+):(\d+)/', $str, $matches)) {
+        if (preg_match('/^(\d+):(\d+):(\d+)/', $str ?? '', $matches)) {
             $hours = (int)$matches[1];
             $minutes = (int)$matches[2];
             $seconds = (int)$matches[3];
