@@ -76,11 +76,9 @@ Available fields
 Field details
 ^^^^^^^^^^^^^
 
-.. only:: html
-
-   .. contents::
-       :local:
-       :depth: 2
+.. contents::
+    :local:
+    :depth: 2
 
 
 Standard fields
@@ -94,7 +92,7 @@ alternative
 A headline is a brief publishable synopsis or summary of the contents of the
 photograph. Like a news story, the Headline should grab attention, and telegraph
 the content of the image to the audience. Headlines need to be succinct. leave
-the supporting narrative for the `Description <description>`_ field. Do not,
+the supporting narrative for the :ref:`Description <users-manual-fields-description>` field. Do not,
 however, confuse the Headline term with the Title term.
 
 
